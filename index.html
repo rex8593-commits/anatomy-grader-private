@@ -3,612 +3,790 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>해부학 백지 공부법 AI 채점 리포트</title>
-    <!-- PWA & 모바일 홈 화면 추가(앱 모드) 설정 -->
-    <meta name="theme-color" content="#0f172a">
+    <title>해부학 백지 공부법 AI 자동 채점기</title>
+    <!-- PWA / 홈 화면 추가 설정 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="해부학 채점기">
     <meta name="mobile-web-app-capable" content="yes">
-    <!-- 홈 화면용 앱 아이콘 (인라인 SVG Data URI) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M67 42c2.8-2.8 6.8 0 10 0a10 10 0 100-20 2 2 0 01-2-2 10 10 0 10-20 0c0 3.2 2.8 7.2 0 10L30 55c-2.8 2.8-6.8 0-10 0a10 10 0 100 20c1.1 0 2 .9 2 2a10 10 0 1020 0c0-3.2-2.8-7.2 0-10Z' fill='none' stroke='%23818cf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M67 42c2.8-2.8 6.8 0 10 0a10 10 0 100-20 2 2 0 01-2-2 10 10 0 10-20 0c0 3.2 2.8 7.2 0 10L30 55c-2.8 2.8-6.8 0-10 0a10 10 0 100 20c1.1 0 2 .9 2 2a10 10 0 1020 0c0-3.2-2.8-7.2 0-10Z' fill='none' stroke='%23818cf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <!-- Tailwind CSS -->
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Cpath d='M32 30a8 8 0 0 1 11-2l2 2 20 20 2 2a8 8 0 0 1-11 11l-2-2-20-20-2-2a8 8 0 0 1 0-9z' fill='white'/%3E%3Ccircle cx='28' cy='28' r='8' fill='white'/%3E%3Ccircle cx='35' cy='21' r='8' fill='white'/%3E%3Ccircle cx='72' cy='72' r='8' fill='white'/%3E%3Ccircle cx='65' cy='79' r='8' fill='white'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Cpath d='M32 30a8 8 0 0 1 11-2l2 2 20 20 2 2a8 8 0 0 1-11 11l-2-2-20-20-2-2a8 8 0 0 1 0-9z' fill='white'/%3E%3Ccircle cx='28' cy='28' r='8' fill='white'/%3E%3Ccircle cx='35' cy='21' r='8' fill='white'/%3E%3Ccircle cx='72' cy='72' r='8' fill='white'/%3E%3Ccircle cx='65' cy='79' r='8' fill='white'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#172033',
-                            925: '#0d1424',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* 커스텀 스크롤바 (다크 슬레이트 톤) */
-        ::-webkit-scrollbar {
+        body {
+            font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            min-height: 100vh;
+        }
+        .blind-blur {
+            filter: blur(8px);
+            user-select: none;
+            pointer-events: none;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
-        /* 빈칸 퀴즈 정답 토글 애니메이션 */
-        .quiz-answer {
-            transition: all 0.2s ease-in-out;
+        /* 다크모드 스타일 */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #e2e8f0;
+        }
+        body.dark-mode header,
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-50\/50,
+        body.dark-mode .bg-slate-100 {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-slate-900,
+        body.dark-mode .text-slate-800 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-700,
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-200\/80,
+        body.dark-mode .border-slate-300,
+        body.dark-mode .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode textarea,
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="password"],
+        body.dark-mode select {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode textarea::placeholder,
+        body.dark-mode input::placeholder {
+            color: #64748b !important;
+        }
+        body.dark-mode .bg-indigo-50,
+        body.dark-mode .bg-indigo-50\/70 {
+            background-color: rgba(79, 70, 229, 0.18) !important;
+            border-color: rgba(99, 102, 241, 0.4) !important;
+        }
+        body.dark-mode .bg-emerald-50,
+        body.dark-mode .bg-emerald-50\/70 {
+            background-color: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+        body.dark-mode .bg-amber-50\/70 {
+            background-color: rgba(245, 158, 11, 0.14) !important;
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+        body.dark-mode .bg-rose-50,
+        body.dark-mode .bg-rose-50\/70 {
+            background-color: rgba(244, 63, 94, 0.14) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+        body.dark-mode .bg-violet-50 {
+            background-color: rgba(139, 92, 246, 0.18) !important;
+        }
+        body.dark-mode .bg-white\/80 {
+            background-color: rgba(15, 23, 42, 0.7) !important;
+        }
+        body.dark-mode .text-emerald-900,
+        body.dark-mode .text-emerald-800 {
+            color: #6ee7b7 !important;
+        }
+        body.dark-mode .text-amber-900,
+        body.dark-mode .text-amber-800 {
+            color: #fcd34d !important;
+        }
+        body.dark-mode .text-rose-900,
+        body.dark-mode .text-rose-800 {
+            color: #fda4af !important;
+        }
+        body.dark-mode .text-indigo-700 {
+            color: #a5b4fc !important;
+        }
+        body.dark-mode .text-violet-700 {
+            color: #c4b5fd !important;
         }
     </style>
 </head>
-<body class="bg-slate-950 bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.08),_transparent_55%)] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
-
+<body class="text-slate-800 antialiased">
     <!-- 상단 헤더 -->
-    <header class="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl sticky top-0 z-30">
-        <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 to-indigo-600/10 border border-indigo-400/30 shadow-inner flex items-center justify-center shrink-0">
-                    <!-- 뼈 모양 아이콘 -->
-                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 100-5 .5.5 0 01-.5-.5 2.5 2.5 0 10-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 000 5c.28 0 .5.22.5.5a2.5 2.5 0 105 0c0-.81-.7-1.8 0-2.5Z"></path>
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- 로고 & 제목 -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
                     </svg>
                 </div>
-                <div class="truncate">
-                    <h1 class="text-base sm:text-[17px] font-bold tracking-tight text-slate-100 truncate">Anatomy Recall Grader</h1>
-                    <p class="text-[11px] sm:text-xs text-slate-400/90 truncate">해부학 백지 공부법 AI 자동 채점 · 오답 비교 리포트 프로그램</p>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Anatomy Active Recall</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">해부학 백지 공부법 AI 자동 채점 · 오답 비교 리포트 프로그램</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="openApiKeyModalBtn" type="button"
-                    class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800 hover:border-indigo-500/60 shadow-sm transition-all flex items-center gap-1.5">
-                    <span>🔑</span>
-                    <span class="hidden sm:inline">API 키 설정</span>
-                </button>
-                <button id="resetBtn" type="button"
-                    class="px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800 hover:border-slate-600 shadow-sm transition-all">
-                    초기화
-                </button>
+
+            <!-- 모드 전환 탭 & 우측 버튼 -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+                <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                    <button id="modeGradingBtn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all">
+                        ✍️ 백지 채점 모드
+                    </button>
+                    <button id="modeQuizBtn" type="button" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        🧠 AI 퀴즈 모드
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm transition-all" title="다크모드 / 라이트모드 전환">
+                        <span id="themeToggleIcon">🌙</span>
+                        <span id="themeToggleText" class="hidden sm:inline">다크모드</span>
+                    </button>
+                    <button id="openApiKeyModalBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm transition-all">
+                        <span>🔑 API 키 설정</span>
+                        <span id="apiKeyStatusDot" class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                    </button>
+                    <button id="resetAllBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs sm:text-sm font-semibold text-slate-600 hover:text-rose-600 shadow-sm transition-all">
+                        <span>초기화</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- API 키 설정 모달 (내 기기 localStorage에만 안전하게 저장) -->
-    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 space-y-4">
-            <div class="flex items-start justify-between gap-3">
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- 입력 패널 그리드 -->
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- 왼쪽: 원본 정답지 -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📘 원본 정답지 (교재 / 정리본)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="imageUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all">
+                            <span>📷 사진 올리기</span>
+                        </label>
+                        <input id="imageUploadInput" type="file" accept="image/*" class="hidden">
+                        <button id="toggleRefBlindBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-all">
+                            <span id="toggleRefBlindText">🙈 정답지 가리기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 대기 중인 이미지 미리보기 바 -->
+                <div id="pendingImageContainer" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img id="pendingImagePreview" src="" alt="업로드 이미지 미리보기" class="w-14 h-14 object-cover rounded-xl border border-indigo-200 bg-white shrink-0">
+                        <div class="min-w-0">
+                            <p id="pendingImageName" class="text-xs sm:text-sm font-bold text-slate-800 truncate">이미지 준비됨</p>
+                            <p class="text-xs text-slate-500">확인 후 우측 추출 버튼을 눌러 텍스트를 가져오세요.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="startExtractBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all">
+                            🔍 텍스트 추출
+                        </button>
+                        <button id="cancelPendingImageBtn" type="button" class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-sm font-bold flex items-center justify-center transition-all" title="취소">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 추출 진행률 바 -->
+                <div id="extractProgressContainer" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span id="extractProgressStatus" class="text-indigo-700">이미지에서 텍스트를 추출하는 중...</span>
+                        <span class="text-slate-500"><span id="extractProgressPercent">0%</span> · <span id="extractProgressTimer">0.0s</span></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="extractProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="relative flex-1">
+                    <textarea id="referenceTextInput" rows="11" placeholder="교재 내용이나 정리본을 붙여넣으세요.&#10;또는 스크린샷을 복사한 뒤 이 칸에서 Ctrl+V(Cmd+V)로 이미지를 붙여넣을 수 있습니다." class="w-full min-h-[260px] rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 p-4 text-sm sm:text-base leading-relaxed outline-none resize-y transition-all custom-scrollbar"></textarea>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 내가 작성한 백지 답안 (백지 채점 모드일 때 표시) -->
+            <div id="userRecallPanel" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">✍️ 내가 작성한 백지 답안</h2>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-400">정답지를 가리고 기억나는 대로 적어보세요</span>
+                </div>
+                <textarea id="userRecallInput" rows="11" placeholder="기억나는 해부학 용어, 기시/정지/지배신경/작용 등을 자유롭게 작성하세요..." class="w-full min-h-[260px] flex-1 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 p-4 text-sm sm:text-base leading-relaxed outline-none resize-y transition-all custom-scrollbar"></textarea>
+            </div>
+
+            <!-- 오른쪽: AI 퀴즈 설정 패널 (AI 퀴즈 모드일 때 표시) -->
+            <div id="quizConfigPanel" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-5">
+                <div class="space-y-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-violet-500"></span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🧠 AI 퀴즈 출제 설정</h2>
+                    </div>
+                    <p class="text-sm text-slate-500">왼쪽 <strong>원본 정답지</strong>의 내용을 바탕으로 맞춤형 해부학 퀴즈를 자동 생성합니다. 모든 문제를 풀면 <strong>오답노트 리포트</strong>가 자동으로 제공됩니다.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="space-y-2">
+                            <label for="quizCountSelect" class="block text-xs font-bold text-slate-600 uppercase tracking-wide">문항 수</label>
+                            <select id="quizCountSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none">
+                                <option value="5" selected>5문제</option>
+                                <option value="10">10문제</option>
+                                <option value="15">15문제</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="quizTypeSelect" class="block text-xs font-bold text-slate-600 uppercase tracking-wide">문제 유형</label>
+                            <select id="quizTypeSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none">
+                                <option value="mcq">객관식 4지선다</option>
+                                <option value="short">빈칸 단답형</option>
+                                <option value="mixed" selected>혼합 (객관식+단답형)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label for="quizDifficultySelect" class="block text-xs font-bold text-slate-600 uppercase tracking-wide">난이도</label>
+                            <select id="quizDifficultySelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none">
+                                <option value="기본">기본 (핵심 용어)</option>
+                                <option value="실전" selected>실전 (국시/전공 수준)</option>
+                                <option value="심화">심화 (세부 구조/임상)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="generateQuizBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-base font-extrabold shadow-md transition-all active:scale-[0.99]">
+                    ✨ AI 퀴즈 생성하기
+                </button>
+            </div>
+        </section>
+
+        <!-- 백지 채점 모드: 중앙 정렬 액션 영역 -->
+        <section id="gradingActionSection" class="flex flex-col items-center justify-center gap-3 py-2">
+            <button id="analyzeBtn" type="button" class="w-full sm:w-auto min-w-[280px] px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-base sm:text-lg font-extrabold shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+                <span>✨ AI 자동 채점 및 비교 분석</span>
+            </button>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
+                <input id="allowSynonymsToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
+                <span class="text-xs sm:text-sm font-semibold text-slate-700">신용어 / 구용어 / 영문 동의어 허용</span>
+            </label>
+        </section>
+
+        <!-- 채점 결과 리포트 섹션 -->
+        <section id="resultSection" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                    <h3 class="text-base font-semibold text-slate-100 flex items-center gap-2">
-                        <span>🔑</span>
-                        <span>Gemini API 키 설정</span>
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-                        입력한 키는 서버나 GitHub에 전송되지 않고, <strong>현재 기기(브라우저)에만 안전하게 저장</strong>됩니다.
-                    </p>
+                    <h3 class="text-xl font-extrabold text-slate-900">📊 채점 및 오답 비교 리포트</h3>
+                    <p id="reportSummaryText" class="text-sm text-slate-500 mt-1"></p>
                 </div>
-                <button id="closeApiKeyModalBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-3">
+                    <div class="px-5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
+                        <div class="text-xs font-bold text-indigo-500">기억 점수</div>
+                        <div id="scoreDisplay" class="text-2xl font-extrabold text-indigo-700">0점</div>
+                    </div>
+                    <button id="copyReportBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all">
+                        📋 리포트 복사
+                    </button>
+                </div>
             </div>
 
-            <div class="space-y-2">
-                <label for="apiKeyInput" class="block text-xs font-medium text-slate-300">Google AI Studio API Key</label>
-                <input id="apiKeyInput" type="password" placeholder="여기에 발급받은 API 키를 붙여넣으세요"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                <p id="apiKeyStatusText" class="text-[11px] text-slate-400"></p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-3">
+                    <h4 class="text-sm font-extrabold text-emerald-800">✅ 정확히 맞힌 항목 (<span id="matchedCount">0</span>)</h4>
+                    <ul id="matchedList" class="space-y-2 text-sm text-emerald-900"></ul>
+                </div>
+                <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
+                    <h4 class="text-sm font-extrabold text-amber-800">⚠️ 누락된 항목 (<span id="missedCount">0</span>)</h4>
+                    <ul id="missedList" class="space-y-2 text-sm text-amber-900"></ul>
+                </div>
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-3">
+                    <h4 class="text-sm font-extrabold text-rose-800">❌ 오개념 / 틀린 항목 (<span id="wrongCount">0</span>)</h4>
+                    <ul id="wrongList" class="space-y-2 text-sm text-rose-900"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI 퀴즈 풀이 섹션 -->
+        <section id="quizSection" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📝 생성된 해부학 퀴즈</h3>
+                    <p id="quizProgressText" class="text-xs sm:text-sm text-slate-500 mt-0.5">문제를 모두 풀면 하단에 오답노트 리포트가 표시됩니다.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                    <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">정답 <span id="quizCorrectCount">0</span></span>
+                    <span class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">오답 <span id="quizWrongCount">0</span></span>
+                </div>
             </div>
 
+            <div id="generatedQuizList" class="space-y-4"></div>
+
+            <!-- 퀴즈 오답노트 리포트 -->
+            <div id="quizReportSection" class="hidden bg-white rounded-3xl border border-violet-200 shadow-md p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">📝 퀴즈 결과 및 오답노트 리포트</h3>
+                        <p id="quizReportSummary" class="text-sm text-slate-500 mt-1"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="retryWrongQuizBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all">
+                            🔁 틀린 문제만 다시 풀기
+                        </button>
+                        <button id="copyQuizReportBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all">
+                            📋 오답노트 복사
+                        </button>
+                    </div>
+                </div>
+                <div id="quizWrongNoteList" class="space-y-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- API 키 설정 모달 -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900">🔑 Gemini API 키 설정</h3>
+                <button id="closeApiKeyModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                입력한 API 키는 <strong>내 기기 브라우저(localStorage)</strong>에만 안전하게 저장되며, 외부 서버나 GitHub 저장소에는 절대 업로드되지 않습니다.
+            </p>
+            <input id="apiKeyInput" type="password" placeholder="발급받은 Gemini API 키 붙여넣기" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none">
             <div class="flex items-center justify-between gap-2 pt-2">
-                <button id="deleteApiKeyBtn" type="button"
-                    class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-medium transition-colors">
-                    저장된 키 삭제
+                <button id="clearApiKeyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-bold transition-all">
+                    키 삭제
                 </button>
-                <div class="flex items-center gap-2">
-                    <button id="cancelApiKeyBtn" type="button"
-                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors">
-                        닫기
-                    </button>
-                    <button id="saveApiKeyBtn" type="button"
-                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors shadow-sm">
-                        이 기기에 저장
-                    </button>
-                </div>
+                <button id="saveApiKeyBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all">
+                    저장하기
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- 메인 컨텐츠 -->
-    <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-        <!-- 알림 토스트 / 메시지 박스 -->
-        <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700/80 text-sm text-slate-100 shadow-2xl flex items-center gap-2.5 max-w-sm">
-            <span id="toastIcon" class="text-indigo-400"></span>
-            <span id="toastMessage"></span>
-        </div>
-
-        <!-- 2단 분할 입력 영역 -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-            <!-- 좌측: 원본 정답지 -->
-            <div class="bg-slate-900/70 border border-slate-800/90 rounded-2xl shadow-xl shadow-black/20 flex flex-col overflow-hidden focus-within:border-slate-700 transition-colors">
-                <div class="px-5 py-3.5 border-b border-slate-800/80 bg-slate-900/80 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"></span>
-                        <h2 class="text-base sm:text-lg font-semibold text-slate-100 tracking-tight flex items-center gap-1.5">
-                            <span class="text-base sm:text-lg leading-none">📘</span>
-                            <span>원본 정답지 (교재 / 정리본)</span>
-                        </h2>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="toggleRefBlindBtn" type="button"
-                            class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-xs font-medium text-slate-200 transition-all flex items-center gap-1.5 shadow-sm">
-                            <span id="toggleRefBlindIcon" class="text-sm">🙈</span>
-                            <span id="toggleRefBlindText">정답지 가리기</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 정답지 본문 래퍼 (블라인드 모드 적용 영역) -->
-                <div class="relative flex-1 flex flex-col">
-                    <!-- 가리기(Blind) 오버레이 -->
-                    <div id="refBlindOverlay"
-                        class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center select-none">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-2xl mb-3 shadow-lg">
-                            🙈
-                        </div>
-                        <h3 class="text-sm font-semibold text-slate-100">원본 정답지가 가려져 있습니다</h3>
-                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed max-w-xs">
-                            백지 공부법(Active Recall)에 집중하세요!<br>
-                            오른쪽 칸에 기억나는 대로 모두 작성한 뒤 채점을 누르세요.
-                        </p>
-                        <button id="revealRefBtn" type="button"
-                            class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-xs font-medium text-slate-200 transition-all shadow-sm">
-                            👀 정답지 다시 보기
-                        </button>
-                    </div>
-
-                    <!-- 사진으로 정답지 자동 추출 영역 -->
-                    <div class="p-4 border-b border-slate-800/70 bg-slate-900/30 space-y-3">
-                        <input id="refImageInput" type="file" accept="image/*" class="hidden">
-
-                        <!-- 드롭존 (이미지 미선택 시) -->
-                        <div id="imageDropzone"
-                            class="border border-dashed border-slate-700/90 hover:border-indigo-500/70 bg-slate-950/40 hover:bg-indigo-950/15 rounded-xl p-3.5 text-center cursor-pointer transition-all">
-                            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg bg-slate-800/80 border border-slate-700/70 flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"></path>
-                                    </svg>
-                                </div>
-                                <div class="text-center sm:text-left">
-                                    <p class="text-xs font-medium text-slate-300">교재·필기 사진 업로드 <span class="text-slate-500 font-normal">(클릭 · 드래그 · Ctrl+V)</span></p>
-                                    <p class="text-[11px] text-slate-500">AI가 이미지 속 내용을 읽어 아래 정답지로 자동 변환합니다</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 이미지 미리보기 & 추출 버튼 (이미지 선택 시) -->
-                        <div id="imagePreviewContainer" class="hidden flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800/90">
-                            <div class="relative shrink-0">
-                                <img id="imagePreview" src="" alt="업로드된 정답지 이미지 미리보기"
-                                    class="w-16 h-16 object-cover rounded-lg border border-slate-700 bg-slate-900">
-                                <button id="removeImageBtn" type="button" title="이미지 삭제"
-                                    class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md transition-colors">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="flex-1 min-w-0 w-full space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <p id="imageFileName" class="text-xs font-medium text-slate-300 truncate"></p>
-                                    <span id="extractStatusBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">추출 완료</span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button id="extractImageBtn" type="button"
-                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm">
-                                        <span id="extractSpinner" class="hidden w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                        <span id="extractBtnText">AI로 사진에서 정답지 추출</span>
-                                    </button>
-                                    <button id="replaceImageBtn" type="button"
-                                        class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition-colors">
-                                        다른 사진
-                                    </button>
-                                </div>
-                                <!-- 이미지 텍스트 추출 진행률 바 -->
-                                <div id="extractProgressContainer" class="hidden pt-1 space-y-1">
-                                    <div class="flex items-center justify-between text-[11px]">
-                                        <span id="extractProgressStatus" class="text-slate-400">이미지 분석 준비 중...</span>
-                                        <span id="extractProgressPercent" class="font-semibold text-emerald-400 tabular-nums">0%</span>
-                                    </div>
-                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                        <div id="extractProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <textarea id="referenceInput" rows="12"
-                        placeholder="교재 내용이나 정리해 둔 개념 설명을 자유 형식으로 붙여넣거나, 위 영역에 사진을 올려 자동 추출하세요."
-                        class="w-full flex-1 p-5 bg-slate-950/50 text-sm leading-7 text-slate-200 placeholder-slate-600 focus:outline-none focus:bg-slate-950/90 resize-y min-h-[240px] lg:min-h-[300px] transition-colors"></textarea>
-                </div>
-            </div>
-
-            <!-- 우측: 내가 작성한 백지 답안 -->
-            <div class="bg-slate-900/70 border border-slate-800/90 rounded-2xl shadow-xl shadow-black/20 flex flex-col overflow-hidden focus-within:border-indigo-500/50 transition-colors">
-                <div class="px-5 py-3.5 border-b border-slate-800/80 bg-slate-900/80 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.6)]"></span>
-                        <h2 class="text-base sm:text-lg font-semibold text-slate-100 tracking-tight flex items-center gap-1.5">
-                            <span class="text-base sm:text-lg leading-none">✍️</span>
-                            <span>내가 작성한 백지 답안</span>
-                        </h2>
-                    </div>
-                </div>
-                <textarea id="userAnswerInput" rows="12" spellcheck="false"
-                    placeholder="원본을 보지 않고 기억나는 대로 해부학 개념을 자유롭게 타이핑해 보세요."
-                    class="w-full flex-1 p-5 bg-slate-950/50 text-sm leading-7 text-slate-200 placeholder-slate-600 focus:outline-none focus:bg-slate-950/90 resize-y min-h-[240px] lg:min-h-[300px] transition-colors"></textarea>
-            </div>
-        </section>
-
-        <!-- 채점 실행 버튼 및 동의어 허용 옵션 -->
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col items-center justify-center gap-3 shadow-lg shadow-black/15">
-            <button id="analyzeBtn" type="button"
-                class="w-full sm:w-auto min-w-[260px] px-8 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2.5">
-                <span id="btnSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                <span id="btnText">AI 자동 채점 및 비교 분석</span>
-            </button>
-
-            <!-- 신용어 / 구용어 / 영문 동의어 허용 토글 -->
-            <div class="w-full sm:w-auto px-2 pt-1 flex items-center justify-center gap-3.5">
-                <div class="flex flex-col text-left">
-                    <span class="text-xs font-medium text-slate-200">신용어 / 구용어 / 영문 동의어 허용</span>
-                    <span class="text-[10px] text-slate-400">예: 가시위근 = 극상근 = Supraspinatus</span>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input id="allowSynonymsToggle" type="checkbox" checked class="sr-only peer">
-                    <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
-                </label>
-            </div>
-        </div>
-
-        <!-- 결과 리포트 영역 -->
-        <section id="resultSection" class="hidden space-y-6 pt-6 border-t border-slate-800/80">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-100 tracking-tight">AI 채점 및 비교 리포트</h2>
-                    <p id="reportTopicLabel" class="text-xs text-slate-400 mt-0.5">주제: 해부학 자유 개념 설명</p>
-                </div>
-                <button id="copyReportBtn" type="button"
-                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 transition-all flex items-center justify-center gap-2 shrink-0 shadow-sm">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                    </svg>
-                    마크다운 리포트 복사
-                </button>
-            </div>
-
-            <!-- 구조화된 리포트 -->
-            <div id="structuredReport" class="space-y-5">
-                <!-- 1. 점수 및 요약 카드 -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                    <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15 flex flex-col justify-between">
-                        <span class="text-xs font-medium text-slate-400">전체 인출 완성도</span>
-                        <div class="mt-2.5 flex items-baseline gap-1.5">
-                            <span id="scoreValue" class="text-3xl font-bold text-indigo-400 tabular-nums">0</span>
-                            <span class="text-sm text-slate-500">/ 100점</span>
-                        </div>
-                        <div class="mt-3.5 w-full bg-slate-800/90 rounded-full h-2 overflow-hidden">
-                            <div id="scoreBar" class="bg-indigo-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15 flex flex-col justify-between">
-                        <span class="text-xs font-medium text-slate-400">핵심 키워드 적중률</span>
-                        <div class="mt-2.5 flex items-baseline gap-1.5">
-                            <span id="keywordRateValue" class="text-3xl font-bold text-emerald-400 tabular-nums">0%</span>
-                        </div>
-                        <p class="mt-2.5 text-xs text-slate-400" id="keywordCountDetail">정답지 핵심 개념 대비 인출 비율</p>
-                    </div>
-
-                    <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15 flex flex-col justify-between">
-                        <span class="text-xs font-medium text-slate-400">한 줄 총평</span>
-                        <p id="summaryComment" class="mt-2.5 text-sm text-slate-200 leading-relaxed font-medium">-</p>
-                    </div>
-                </div>
-
-                <!-- 2 & 3. 정확하게 인출한 부분 (O) / 누락된 핵심 개념 (△) -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-                    <!-- (O) 정확하게 인출한 부분 -->
-                    <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15">
-                        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800/80">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">O</span>
-                            <h3 class="text-sm font-semibold text-slate-100">정확하게 인출한 부분</h3>
-                        </div>
-                        <ul id="correctList" class="space-y-2.5 text-sm text-slate-300"></ul>
-                    </div>
-
-                    <!-- (△) 누락된 핵심 개념 -->
-                    <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15">
-                        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800/80">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold">△</span>
-                            <h3 class="text-sm font-semibold text-slate-100">누락된 핵심 개념 (다음 복습 포인트)</h3>
-                        </div>
-                        <ul id="missingList" class="space-y-2.5 text-sm text-slate-300"></ul>
-                    </div>
-                </div>
-
-                <!-- 4. 오류 및 표현 교정 제안 (X / 개선) -->
-                <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15">
-                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800/80">
-                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold">X</span>
-                        <h3 class="text-sm font-semibold text-slate-100">오류 및 표현 교정 제안</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase tracking-wider">
-                                    <th class="py-2.5 px-3 font-medium w-[15%]">구분</th>
-                                    <th class="py-2.5 px-3 font-medium w-[27%]">기존 작성 표현</th>
-                                    <th class="py-2.5 px-3 font-medium w-[28%]">더 정확한 해부학적 표현</th>
-                                    <th class="py-2.5 px-3 font-medium w-[30%]">교정 이유 / 참고</th>
-                                </tr>
-                            </thead>
-                            <tbody id="correctionTableBody" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 5. 다음 복습용 힌트 (빈칸 퀴즈) -->
-                <div class="bg-slate-900/75 border border-slate-800/90 rounded-2xl p-5 shadow-lg shadow-black/15">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
-                        <div class="flex items-center gap-2.5">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold">?</span>
-                            <h3 class="text-sm font-semibold text-slate-100">다음 복습용 빈칸 퀴즈</h3>
-                        </div>
-                        <span class="text-xs text-slate-500">정답 버튼을 눌러 바로 확인하세요</span>
-                    </div>
-                    <div id="quizContainer" class="space-y-3"></div>
-                </div>
-            </div>
-
-            <!-- JSON 파싱 실패 시 원본 텍스트 폴백 영역 -->
-            <div id="fallbackReport" class="hidden bg-slate-900/80 border border-amber-500/40 rounded-2xl p-5">
-                <p class="text-xs font-medium text-amber-400 mb-2">※ 구조화된 형식 변환에 실패하여 원본 분석 텍스트를 표시합니다.</p>
-                <pre id="fallbackText" class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed font-sans"></pre>
-            </div>
-        </section>
-
-    </main>
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
     <script>
-        // --- DOM 요소 참조 ---
-        const allowSynonymsToggle = document.getElementById('allowSynonymsToggle');
-        const referenceInput = document.getElementById('referenceInput');
-        const userAnswerInput = document.getElementById('userAnswerInput');
-        const toggleRefBlindBtn = document.getElementById('toggleRefBlindBtn');
-        const toggleRefBlindIcon = document.getElementById('toggleRefBlindIcon');
-        const toggleRefBlindText = document.getElementById('toggleRefBlindText');
-        const refBlindOverlay = document.getElementById('refBlindOverlay');
-        const revealRefBtn = document.getElementById('revealRefBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        const btnSpinner = document.getElementById('btnSpinner');
-        const btnText = document.getElementById('btnText');
+        // ===========================
+        // 상수 & 전역 상태
+        // ===========================
+        const API_KEY_STORAGE_KEY = 'anatomy_grader_gemini_api_key';
+        const THEME_STORAGE_KEY = 'anatomy_grader_theme';
+        // GitHub Pages 배포 시 보안을 위해 반드시 빈 문자열('')로 유지하세요.
+        const DEFAULT_API_KEY = '';
 
-        // 리포트 결과 영역 DOM 요소
+        let isRefBlind = false;
+        let isExtractingImage = false;
+        let extractTimerInterval = null;
+        let pendingImageFile = null;
+        let pendingImageObjectUrl = null;
+        let latestReportMarkdown = '';
+
+        let currentQuizItems = [];
+        let quizResults = {};
+        let quizUserAnswers = {};
+
+        // ===========================
+        // DOM 요소 참조
+        // ===========================
+        const modeGradingBtn = document.getElementById('modeGradingBtn');
+        const modeQuizBtn = document.getElementById('modeQuizBtn');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeToggleIcon = document.getElementById('themeToggleIcon');
+        const themeToggleText = document.getElementById('themeToggleText');
+        const userRecallPanel = document.getElementById('userRecallPanel');
+        const quizConfigPanel = document.getElementById('quizConfigPanel');
+        const gradingActionSection = document.getElementById('gradingActionSection');
         const resultSection = document.getElementById('resultSection');
-        const reportTopicLabel = document.getElementById('reportTopicLabel');
-        const copyReportBtn = document.getElementById('copyReportBtn');
-        const structuredReport = document.getElementById('structuredReport');
-        const scoreValue = document.getElementById('scoreValue');
-        const scoreBar = document.getElementById('scoreBar');
-        const keywordRateValue = document.getElementById('keywordRateValue');
-        const summaryComment = document.getElementById('summaryComment');
-        const correctList = document.getElementById('correctList');
-        const missingList = document.getElementById('missingList');
-        const correctionTableBody = document.getElementById('correctionTableBody');
-        const quizContainer = document.getElementById('quizContainer');
-        const fallbackReport = document.getElementById('fallbackReport');
-        const fallbackText = document.getElementById('fallbackText');
+        const quizSection = document.getElementById('quizSection');
 
-        // 이미지 업로드 & 추출 관련 DOM
-        const refImageInput = document.getElementById('refImageInput');
-        const imageDropzone = document.getElementById('imageDropzone');
-        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
-        const imagePreview = document.getElementById('imagePreview');
-        const imageFileName = document.getElementById('imageFileName');
-        const removeImageBtn = document.getElementById('removeImageBtn');
-        const replaceImageBtn = document.getElementById('replaceImageBtn');
-        const extractImageBtn = document.getElementById('extractImageBtn');
-        const extractSpinner = document.getElementById('extractSpinner');
-        const extractBtnText = document.getElementById('extractBtnText');
-        // --- Gemini API 호출 공통 함수 (내 기기 localStorage 키 사용) ---
-        const API_KEY_STORAGE = 'anatomy_grader_gemini_api_key';
         const openApiKeyModalBtn = document.getElementById('openApiKeyModalBtn');
-        const apiKeyModal = document.getElementById('apiKeyModal');
         const closeApiKeyModalBtn = document.getElementById('closeApiKeyModalBtn');
-        const cancelApiKeyBtn = document.getElementById('cancelApiKeyBtn');
+        const apiKeyModal = document.getElementById('apiKeyModal');
         const apiKeyInput = document.getElementById('apiKeyInput');
-        const apiKeyStatusText = document.getElementById('apiKeyStatusText');
         const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
-        const deleteApiKeyBtn = document.getElementById('deleteApiKeyBtn');
+        const clearApiKeyBtn = document.getElementById('clearApiKeyBtn');
+        const apiKeyStatusDot = document.getElementById('apiKeyStatusDot');
+        const resetAllBtn = document.getElementById('resetAllBtn');
 
-        function getSavedApiKey() {
-            return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
-        }
+        const referenceTextInput = document.getElementById('referenceTextInput');
+        const userRecallInput = document.getElementById('userRecallInput');
+        const toggleRefBlindBtn = document.getElementById('toggleRefBlindBtn');
+        const toggleRefBlindText = document.getElementById('toggleRefBlindText');
+        const imageUploadInput = document.getElementById('imageUploadInput');
 
-        function updateApiKeyStatusUI() {
-            const saved = getSavedApiKey();
-            if (saved) {
-                apiKeyStatusText.textContent = '✓ 현재 이 기기에 API 키가 저장되어 있습니다.';
-                apiKeyStatusText.className = 'text-[11px] text-emerald-400';
-            } else {
-                apiKeyStatusText.textContent = '저장된 키가 없습니다. AI 채점을 위해 키를 입력해 주세요.';
-                apiKeyStatusText.className = 'text-[11px] text-amber-400';
+        const pendingImageContainer = document.getElementById('pendingImageContainer');
+        const pendingImagePreview = document.getElementById('pendingImagePreview');
+        const pendingImageName = document.getElementById('pendingImageName');
+        const startExtractBtn = document.getElementById('startExtractBtn');
+        const cancelPendingImageBtn = document.getElementById('cancelPendingImageBtn');
+
+        const extractProgressContainer = document.getElementById('extractProgressContainer');
+        const extractProgressBar = document.getElementById('extractProgressBar');
+        const extractProgressStatus = document.getElementById('extractProgressStatus');
+        const extractProgressPercent = document.getElementById('extractProgressPercent');
+        const extractProgressTimer = document.getElementById('extractProgressTimer');
+
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const allowSynonymsToggle = document.getElementById('allowSynonymsToggle');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const reportSummaryText = document.getElementById('reportSummaryText');
+        const matchedCount = document.getElementById('matchedCount');
+        const missedCount = document.getElementById('missedCount');
+        const wrongCount = document.getElementById('wrongCount');
+        const matchedList = document.getElementById('matchedList');
+        const missedList = document.getElementById('missedList');
+        const wrongList = document.getElementById('wrongList');
+        const copyReportBtn = document.getElementById('copyReportBtn');
+
+        const quizCountSelect = document.getElementById('quizCountSelect');
+        const quizTypeSelect = document.getElementById('quizTypeSelect');
+        const quizDifficultySelect = document.getElementById('quizDifficultySelect');
+        const generateQuizBtn = document.getElementById('generateQuizBtn');
+        const generatedQuizList = document.getElementById('generatedQuizList');
+        const quizProgressText = document.getElementById('quizProgressText');
+        const quizCorrectCount = document.getElementById('quizCorrectCount');
+        const quizWrongCount = document.getElementById('quizWrongCount');
+        const quizReportSection = document.getElementById('quizReportSection');
+        const quizReportSummary = document.getElementById('quizReportSummary');
+        const quizWrongNoteList = document.getElementById('quizWrongNoteList');
+        const retryWrongQuizBtn = document.getElementById('retryWrongQuizBtn');
+        const copyQuizReportBtn = document.getElementById('copyQuizReportBtn');
+
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ===========================
+        // 공통 유틸리티 & API 키 관리
+        // ===========================
+        function getRawStoredApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+            } catch (e) {
+                return '';
             }
         }
 
-        function openApiKeyModal() {
-            apiKeyInput.value = getSavedApiKey();
-            updateApiKeyStatusUI();
+        function getSavedApiKey() {
+            return getRawStoredApiKey() || DEFAULT_API_KEY;
+        }
+
+        function updateApiKeyDot() {
+            const hasKey = Boolean(getSavedApiKey());
+            apiKeyStatusDot.className = hasKey
+                ? 'w-2.5 h-2.5 rounded-full bg-emerald-500'
+                : 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        }
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+            themeToggleText.textContent = isDark ? '라이트모드' : '다크모드';
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) {
+                themeMeta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+            }
+        }
+
+        function initTheme() {
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            } catch (e) {
+                savedTheme = null;
+            }
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                applyTheme(savedTheme);
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(prefersDark ? 'dark' : 'light');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            } catch (e) {
+                // 저장소 접근 불가 시 무시
+            }
+        });
+
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('클립보드에 복사되었습니다!', 'success');
+            } catch (e) {
+                showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function safeParseJsonResponse(rawText) {
+            const cleaned = rawText
+                .replace(/^```json\s*/i, '')
+                .replace(/^```\s*/i, '')
+                .replace(/\s*```$/i, '')
+                .trim();
+            return JSON.parse(cleaned);
+        }
+
+        function setRefBlindMode(blind) {
+            isRefBlind = blind;
+            if (isRefBlind) {
+                referenceTextInput.classList.add('blind-blur');
+                toggleRefBlindText.textContent = '👀 정답지 보기';
+            } else {
+                referenceTextInput.classList.remove('blind-blur');
+                toggleRefBlindText.textContent = '🙈 정답지 가리기';
+            }
+        }
+
+        async function callGeminiAPI(parts, responseMimeType = null) {
+            const apiKey = getSavedApiKey();
+            if (!apiKey) {
+                apiKeyModal.classList.remove('hidden');
+                showToast('Gemini API 키를 먼저 설정해 주세요.', 'info');
+                return null;
+            }
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const body = { contents: [{ parts }] };
+            if (responseMimeType) {
+                body.generationConfig = { responseMimeType };
+            }
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                    signal: controller.signal
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData?.error?.message || `API 요청 실패 (${res.status})`);
+                }
+
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!text) {
+                    throw new Error('AI로부터 빈 응답을 받았습니다. 다시 시도해 주세요.');
+                }
+                return text;
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    throw new Error('요청 시간이 초과되었습니다(60초). 네트워크 상태를 확인하고 다시 시도해 주세요.');
+                }
+                throw err;
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        // ===========================
+        // 모드 전환 & 모달 이벤트
+        // ===========================
+        function switchMode(mode) {
+            if (mode === 'quiz') {
+                modeQuizBtn.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-violet-700 shadow-sm transition-all';
+                modeGradingBtn.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+                userRecallPanel.classList.add('hidden');
+                gradingActionSection.classList.add('hidden');
+                resultSection.classList.add('hidden');
+                quizConfigPanel.classList.remove('hidden');
+                if (currentQuizItems.length > 0) quizSection.classList.remove('hidden');
+            } else {
+                modeGradingBtn.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all';
+                modeQuizBtn.className = 'px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+                quizConfigPanel.classList.add('hidden');
+                quizSection.classList.add('hidden');
+                userRecallPanel.classList.remove('hidden');
+                gradingActionSection.classList.remove('hidden');
+            }
+        }
+
+        modeGradingBtn.addEventListener('click', () => switchMode('grading'));
+        modeQuizBtn.addEventListener('click', () => switchMode('quiz'));
+
+        openApiKeyModalBtn.addEventListener('click', () => {
+            apiKeyInput.value = getRawStoredApiKey();
             apiKeyModal.classList.remove('hidden');
-            setTimeout(() => apiKeyInput.focus(), 50);
-        }
-
-        function closeApiKeyModal() {
-            apiKeyModal.classList.add('hidden');
-        }
-
-        openApiKeyModalBtn.addEventListener('click', openApiKeyModal);
-        closeApiKeyModalBtn.addEventListener('click', closeApiKeyModal);
-        cancelApiKeyBtn.addEventListener('click', closeApiKeyModal);
+        });
+        closeApiKeyModalBtn.addEventListener('click', () => apiKeyModal.classList.add('hidden'));
         apiKeyModal.addEventListener('click', (e) => {
-            if (e.target === apiKeyModal) closeApiKeyModal();
+            if (e.target === apiKeyModal) apiKeyModal.classList.add('hidden');
+        });
+        apiKeyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveApiKeyBtn.click();
+            }
         });
 
         saveApiKeyBtn.addEventListener('click', () => {
-            const key = apiKeyInput.value.trim();
-            if (!key) {
+            const val = apiKeyInput.value.trim();
+            if (!val) {
                 showToast('API 키를 입력해 주세요.', 'error');
                 return;
             }
-            localStorage.setItem(API_KEY_STORAGE, key);
-            updateApiKeyStatusUI();
-            closeApiKeyModal();
-            showToast('API 키가 이 기기에 안전하게 저장되었습니다.');
-        });
-
-        deleteApiKeyBtn.addEventListener('click', () => {
-            localStorage.removeItem(API_KEY_STORAGE);
-            apiKeyInput.value = '';
-            updateApiKeyStatusUI();
-            showToast('저장된 API 키를 삭제했습니다.');
-        });
-
-        async function callGeminiAPI(payload) {
-            const apiKey = getSavedApiKey();
-            if (!apiKey) {
-                openApiKeyModal();
-                throw new Error('먼저 상단의 [API 키 설정]에서 Gemini API 키를 등록해 주세요.');
+            try {
+                localStorage.setItem(API_KEY_STORAGE_KEY, val);
+                updateApiKeyDot();
+                apiKeyModal.classList.add('hidden');
+                showToast('API 키가 안전하게 저장되었습니다.', 'success');
+            } catch (e) {
+                showToast('브라우저 저장소에 접근할 수 없습니다.', 'error');
             }
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            if (!response.ok) {
-                const errText = await response.text().catch(() => '');
-                throw new Error(`API 요청 실패 (${response.status}): ${errText || response.statusText}`);
-            }
-
-            return await response.json();
-        }
-
-        // --- 입력 초기화 ---
-        resetBtn.addEventListener('click', () => {
-            referenceInput.value = '';
-            userAnswerInput.value = '';
-            setRefBlindMode(false);
-            clearUploadedImage();
-            resultSection.classList.add('hidden');
-            latestReportData = null;
-            latestRawText = '';
-            showToast('입력과 결과를 초기화했습니다.');
         });
 
-        // --- 이미지 업로드 / 드래그 앤 드롭 / 클립보드 붙여넣기(Ctrl+V) 처리 ---
-        function clearUploadedImage() {
-            uploadedImageBase64 = null;
-            uploadedImageMimeType = null;
-            refImageInput.value = '';
-            imagePreview.src = '';
-            imageFileName.textContent = '';
-            extractStatusBadge.classList.add('hidden');
-            clearInterval(extractProgressTimer);
+        clearApiKeyBtn.addEventListener('click', () => {
+            try {
+                localStorage.removeItem(API_KEY_STORAGE_KEY);
+                apiKeyInput.value = '';
+                updateApiKeyDot();
+                showToast('저장된 API 키가 삭제되었습니다.', 'info');
+            } catch (e) {
+                showToast('삭제 중 오류가 발생했습니다.', 'error');
+            }
+        });
+
+        toggleRefBlindBtn.addEventListener('click', () => setRefBlindMode(!isRefBlind));
+
+        resetAllBtn.addEventListener('click', () => {
+            if (extractTimerInterval) {
+                clearInterval(extractTimerInterval);
+                extractTimerInterval = null;
+            }
+            isExtractingImage = false;
+            clearPendingImage();
             extractProgressContainer.classList.add('hidden');
-            extractProgressBar.style.width = '0%';
-            extractProgressPercent.textContent = '0%';
-            imagePreviewContainer.classList.add('hidden');
-            imageDropzone.classList.remove('hidden');
+            referenceTextInput.value = '';
+            userRecallInput.value = '';
+            setRefBlindMode(false);
+            resultSection.classList.add('hidden');
+            currentQuizItems = [];
+            quizResults = {};
+            quizUserAnswers = {};
+            generatedQuizList.innerHTML = '';
+            quizSection.classList.add('hidden');
+            quizReportSection.classList.add('hidden');
+            showToast('모든 입력과 결과가 초기화되었습니다.', 'info');
+        });
+
+        // ===========================
+        // 이미지 업로드 / 붙여넣기 / 추출
+        // ===========================
+        function clearPendingImage() {
+            pendingImageFile = null;
+            if (pendingImageObjectUrl) {
+                URL.revokeObjectURL(pendingImageObjectUrl);
+                pendingImageObjectUrl = null;
+            }
+            pendingImagePreview.src = '';
+            pendingImageContainer.classList.add('hidden');
+            imageUploadInput.value = '';
         }
 
-        function handleImageFile(file) {
-            if (!file || !file.type.startsWith('image/')) {
-                showToast('이미지 파일(PNG, JPG, WEBP 등)만 업로드할 수 있습니다.', 'error');
+        function setPendingImage(file) {
+            if (!file) return;
+            if (file.type && !file.type.startsWith('image/')) {
+                showToast('이미지 파일(PNG, JPG, WEBP 등)만 올릴 수 있습니다.', 'error');
                 return;
             }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                const commaIdx = dataUrl.indexOf(',');
-                uploadedImageBase64 = dataUrl.slice(commaIdx + 1);
-                uploadedImageMimeType = file.type;
-
-                imagePreview.src = dataUrl;
-                imageFileName.textContent = file.name || '클립보드_이미지.png';
-                extractStatusBadge.classList.add('hidden');
-                imageDropzone.classList.add('hidden');
-                imagePreviewContainer.classList.remove('hidden');
-                showToast('이미지가 준비되었습니다. [AI로 사진에서 정답지 추출] 버튼을 눌러주세요.');
-            };
-            reader.onerror = () => {
-                showToast('이미지를 읽는 중 오류가 발생했습니다.', 'error');
-            };
-            reader.readAsDataURL(file);
+            if (file.size > 20 * 1024 * 1024) {
+                showToast('이미지 용량은 20MB 이하만 지원합니다.', 'error');
+                return;
+            }
+            if (isExtractingImage) {
+                showToast('이미 텍스트를 추출 중입니다. 잠시만 기다려 주세요.', 'info');
+                return;
+            }
+            if (pendingImageObjectUrl) {
+                URL.revokeObjectURL(pendingImageObjectUrl);
+            }
+            pendingImageFile = file;
+            pendingImageObjectUrl = URL.createObjectURL(file);
+            pendingImagePreview.src = pendingImageObjectUrl;
+            pendingImageName.textContent = file.name || '붙여넣은 이미지';
+            pendingImageContainer.classList.remove('hidden');
+            showToast("이미지가 준비되었습니다. '텍스트 추출' 버튼을 눌러주세요.", 'info');
         }
 
-        imageDropzone.addEventListener('click', () => refImageInput.click());
-        replaceImageBtn.addEventListener('click', () => refImageInput.click());
-        removeImageBtn.addEventListener('click', clearUploadedImage);
-
-        refImageInput.addEventListener('change', (e) => {
+        imageUploadInput.addEventListener('change', (e) => {
             const file = e.target.files?.[0];
-            if (file) handleImageFile(file);
+            if (file) setPendingImage(file);
         });
 
-        // 드래그 앤 드롭
-        ['dragenter', 'dragover'].forEach(evtName => {
-            imageDropzone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                imageDropzone.classList.add('border-indigo-500', 'bg-indigo-950/20');
-            });
-        });
-        ['dragleave', 'drop'].forEach(evtName => {
-            imageDropzone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                imageDropzone.classList.remove('border-indigo-500', 'bg-indigo-950/20');
-            });
-        });
-        imageDropzone.addEventListener('drop', (e) => {
-            const file = e.dataTransfer?.files?.[0];
-            if (file) handleImageFile(file);
-        });
-
-        // 클립보드 붙여넣기 (Ctrl+V) 지원
-        window.addEventListener('paste', (e) => {
+        referenceTextInput.addEventListener('paste', (e) => {
             const items = e.clipboardData?.items;
             if (!items) return;
             for (const item of items) {
@@ -616,431 +794,470 @@
                     const file = item.getAsFile();
                     if (file) {
                         e.preventDefault();
-                        handleImageFile(file);
-                        break;
+                        setPendingImage(file);
                     }
+                    break;
                 }
             }
         });
 
-        // --- Gemini 멀티모달 API로 사진에서 정답지 자동 추출 ---
-        extractImageBtn.addEventListener('click', async () => {
-            if (!uploadedImageBase64 || !uploadedImageMimeType) {
-                showToast('먼저 정답지 이미지를 업로드해 주세요.', 'error');
+        cancelPendingImageBtn.addEventListener('click', () => {
+            clearPendingImage();
+            showToast('이미지 선택이 취소되었습니다.', 'info');
+        });
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || '');
+                    const base64 = result.includes(',') ? result.split(',')[1] : result;
+                    resolve(base64);
+                };
+                reader.onerror = () => reject(new Error('이미지 파일을 읽는 데 실패했습니다.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function extractTextFromImageFile(file) {
+            if (!file || isExtractingImage) return;
+            if (!getSavedApiKey()) {
+                apiKeyModal.classList.remove('hidden');
+                showToast('Gemini API 키를 먼저 설정해 주세요.', 'info');
                 return;
             }
 
-            extractImageBtn.disabled = true;
-            extractSpinner.classList.remove('hidden');
-            extractBtnText.textContent = '이미지 추출 중 (0%)';
-            extractStatusBadge.classList.add('hidden');
-
-            // 진행률 바 초기화 및 시뮬레이션 시작
-            let currentProgress = 5;
-            const updateProgressUI = (pct, statusText) => {
-                const rounded = Math.min(100, Math.round(pct));
-                extractProgressBar.style.width = `${rounded}%`;
-                extractProgressPercent.textContent = `${rounded}%`;
-                extractBtnText.textContent = rounded < 100 ? `이미지 추출 중 (${rounded}%)` : '추출 완료 (100%)';
-                if (statusText) extractProgressStatus.textContent = statusText;
-            };
-
+            isExtractingImage = true;
+            startExtractBtn.disabled = true;
             extractProgressContainer.classList.remove('hidden');
-            updateProgressUI(currentProgress, '이미지 업로드 및 전처리 중...');
+            extractProgressStatus.textContent = '이미지에서 텍스트를 추출하는 중...';
+            extractProgressBar.style.width = '15%';
+            extractProgressPercent.textContent = '15%';
 
-            clearInterval(extractProgressTimer);
-            extractProgressTimer = setInterval(() => {
-                if (currentProgress < 30) {
-                    currentProgress += 4;
-                    updateProgressUI(currentProgress, 'AI가 이미지 속 텍스트·표 구조 스캔 중...');
-                } else if (currentProgress < 70) {
-                    currentProgress += 2.5;
-                    updateProgressUI(currentProgress, '해부학 용어 및 개념 판독 중...');
-                } else if (currentProgress < 92) {
-                    currentProgress += 1;
-                    updateProgressUI(currentProgress, '정답지 형식으로 텍스트 정리 중...');
-                } else if (currentProgress < 96) {
-                    currentProgress += 0.3;
-                    updateProgressUI(currentProgress, '최종 검수 중...');
+            const startTime = Date.now();
+            let progress = 15;
+            if (extractTimerInterval) clearInterval(extractTimerInterval);
+            extractTimerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                extractProgressTimer.textContent = `${elapsed}s`;
+                if (progress < 90) {
+                    progress += 5;
+                    extractProgressBar.style.width = `${progress}%`;
+                    extractProgressPercent.textContent = `${progress}%`;
                 }
-            }, 250);
-
-            const extractPrompt = `이 이미지는 해부학 공부용 원본 자료(교재 페이지, 강의 슬라이드, 표, 필기 노트 등)입니다.
-이미지 속의 모든 해부학 텍스트, 표, 핵심 개념, 용어(한글/영문/신용어/구용어)를 빠짐없이 정확하게 읽어서, 백지 공부법(Blurting) 채점의 '원본 정답지'로 바로 사용할 수 있도록 깔끔하게 구조화된 텍스트로 정리해 주세요.
-
-작성 규칙:
-1. 불필요한 인사말이나 서론·결론 없이 추출된 정답지 내용만 출력하세요.
-2. 표나 항목(예: 이는곳, 닿는곳, 신경지배, 작용, 임상적 특징 등)이 있다면 글머리 기호(-)와 제목을 사용해 읽기 쉽게 정리하세요.
-3. 해부학 용어나 숫자의 오타가 없도록 최대한 정확하게 판독하세요.`;
-
-            const payload = {
-                contents: [{
-                    role: 'user',
-                    parts: [
-                        { text: extractPrompt },
-                        {
-                            inlineData: {
-                                mimeType: uploadedImageMimeType,
-                                data: uploadedImageBase64
-                            }
-                        }
-                    ]
-                }]
-            };
+            }, 300);
 
             try {
-                const result = await callGeminiAPI(payload);
-                const extractedText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                const base64Data = await fileToBase64(file);
+                const parts = [
+                    { text: '이 이미지에 있는 해부학 공부 자료(교재, 필기, 표 등)의 모든 텍스트를 빠짐없이 읽기 좋게 정리해서 추출해 주세요. 불필요한 인사말 없이 본문 내용만 출력하세요.' },
+                    { inlineData: { mimeType: file.type || 'image/png', data: base64Data } }
+                ];
+                const extractedText = await callGeminiAPI(parts);
+                if (!extractedText) return;
 
-                if (!extractedText) {
-                    throw new Error('이미지에서 텍스트를 추출하지 못했습니다.');
-                }
+                referenceTextInput.value = referenceTextInput.value.trim()
+                    ? `${referenceTextInput.value.trim()}\n\n${extractedText.trim()}`
+                    : extractedText.trim();
 
-                // 완료 시 100% 표시 후 진행 문구 및 게이지 바 숨김
-                clearInterval(extractProgressTimer);
-                extractProgressContainer.classList.add('hidden');
-                extractProgressBar.style.width = '0%';
-                extractProgressPercent.textContent = '0%';
-
-                // 기존 텍스트가 있으면 구분선과 함께 이어 붙이고, 없으면 바로 채워 넣기
-                if (referenceInput.value.trim()) {
-                    referenceInput.value = `${referenceInput.value.trim()}\n\n${extractedText}`;
-                } else {
-                    referenceInput.value = extractedText;
-                }
-                extractStatusBadge.classList.remove('hidden');
-                // 추출 완료 시 백지 인출에 집중할 수 있도록 정답지를 자동으로 가리고 답안 칸으로 포커스 이동
-                setRefBlindMode(true);
-                userAnswerInput.focus();
-                showToast('정답지 추출이 완료되어 자동으로 가렸습니다. 백지 답안을 작성해 보세요!');
-            } catch (error) {
-                console.error(error);
-                clearInterval(extractProgressTimer);
-                extractProgressStatus.textContent = '추출 실패';
-                extractProgressPercent.textContent = '오류';
-                showToast(`이미지 추출 중 오류가 발생했습니다: ${error.message}`, 'error');
-            } finally {
-                extractImageBtn.disabled = false;
-                extractSpinner.classList.add('hidden');
+                extractProgressBar.style.width = '100%';
+                extractProgressPercent.textContent = '100%';
+                extractProgressStatus.textContent = '추출 완료!';
+                clearPendingImage();
+                showToast('이미지에서 텍스트가 성공적으로 추출되었습니다!', 'success');
                 setTimeout(() => {
-                    if (!extractImageBtn.disabled) {
-                        extractBtnText.textContent = 'AI로 사진에서 정답지 추출';
-                    }
-                }, 1200);
+                    extractProgressContainer.classList.add('hidden');
+                }, 900);
+            } catch (err) {
+                extractProgressContainer.classList.add('hidden');
+                showToast(err.message || '이미지 텍스트 추출 중 오류가 발생했습니다.', 'error');
+            } finally {
+                if (extractTimerInterval) {
+                    clearInterval(extractTimerInterval);
+                    extractTimerInterval = null;
+                }
+                isExtractingImage = false;
+                startExtractBtn.disabled = false;
+            }
+        }
+
+        startExtractBtn.addEventListener('click', () => {
+            if (pendingImageFile) {
+                extractTextFromImageFile(pendingImageFile);
             }
         });
 
-        // --- AI 자동 채점 및 비교 분석 버튼 이벤트 ---
+        // ===========================
+        // AI 백지 채점 분석
+        // ===========================
         analyzeBtn.addEventListener('click', async () => {
-            const reference = referenceInput.value.trim();
-            const userAnswer = userAnswerInput.value.trim();
-            const topic = '해부학 자유 개념 설명';
-            const allowSynonyms = allowSynonymsToggle.checked;
-
-            if (!reference) {
-                showToast('원본 정답지 내용을 입력하거나 사진에서 추출해 주세요.', 'error');
-                referenceInput.focus();
-                return;
-            }
-            if (!userAnswer) {
-                showToast('내가 작성한 백지 답안을 입력해 주세요.', 'error');
-                userAnswerInput.focus();
+            const refText = referenceTextInput.value.trim();
+            const userText = userRecallInput.value.trim();
+            if (!refText || !userText) {
+                showToast('원본 정답지와 내가 작성한 백지 답안을 모두 입력해 주세요.', 'error');
                 return;
             }
 
+            const originalBtnText = analyzeBtn.innerHTML;
             analyzeBtn.disabled = true;
-            btnSpinner.classList.remove('hidden');
-            btnText.textContent = 'AI가 답안을 비교 채점 중...';
+            analyzeBtn.innerHTML = '<span>⏳ AI가 비교 분석 중입니다...</span>';
 
-            const synonymRule = allowSynonyms
-                ? '해부학 신용어, 구용어, 영문 원어(예: 가시위근 = 극상근 = Supraspinatus)를 동일한 정답으로 인정하세요.'
-                : '원본 정답지에 적힌 정확한 용어 기준으로 엄격하게 채점하세요.';
-
-            const prompt = `당신은 해부학 전공 및 국가고시 대비 백지 공부법(Active Recall) 채점 전문가입니다.
-학습 주제: ${topic}
-동의어 규칙: ${synonymRule}
-
-[중요 채점 규칙 - 반드시 준수]
-1. 요약하거나 임의로 일부만 추려서 출력하지 마세요.
-2. '누락된 핵심 개념(missingItems)'과 '오류 및 표현 교정 제안(corrections)'은 사소한 오타, 부정확한 용어, 어색한 표현까지 포함하여 발견되는 **모든 항목을 개수 제한 없이 빠짐없이 전부 나열**하세요.
-3. 예를 들어 오류가 5개라면 2~3개만 대표로 뽑지 말고 5개 모두 작성하세요.
-
+            try {
+                const allowSynonyms = allowSynonymsToggle.checked;
+                const prompt = `당신은 해부학 백지 공부법 전문 채점자입니다.
 [원본 정답지]
-${reference}
+${refText}
 
-[사용자 작성 답안]
-${userAnswer}
+[사용자 백지 답안]
+${userText}
 
-위 두 내용을 정밀하게 비교하여 반드시 아래 JSON 스키마 형식으로만 응답하세요.
+채점 기준:
+- 신용어 / 구용어 / 영문 동의어 허용 여부: ${allowSynonyms ? '허용함 (의미가 같으면 정답 처리)' : '엄격하게 원본 용어 기준으로 채점'}
+- 반드시 아래 JSON 형식으로만 응답하세요.
 {
-  "score": 0~100 사이 정수 (전체 인출 완성도),
-  "keywordAccuracy": 0~100 사이 정수 (핵심 키워드 적중률),
-  "summaryComment": "한 줄 총평 (한국어)",
-  "correctItems": ["정확하게 인출한 핵심 개념들..."],
-  "missingItems": ["원본에는 있으나 사용자 답안에서 누락된 핵심 개념들..."],
-  "corrections": [
-    {
-      "type": "오류" 또는 "개선",
-      "userPhrase": "사용자가 작성한 틀리거나 부정확한 표현",
-      "suggestedPhrase": "더 정확한 해부학적 표현",
-      "reason": "교정 이유 및 참고 설명"
-    }
-  ],
-  "quizzes": [
-    {
-      "question": "누락되거나 틀린 개념을 다시 복습하기 위한 빈칸 퀴즈 (빈칸은 '___'로 표시)",
-      "answer": "빈칸에 들어갈 정답"
-    }
-  ]
+  "score": 0~100 정수,
+  "summary": "전반적인 평가 한두 문장",
+  "matched": ["정확히 맞힌 핵심 항목 설명"],
+  "missed": ["원본에 있으나 사용자가 누락한 항목 설명"],
+  "wrong": ["사용자가 틀리게 적었거나 오개념인 항목 (내 답 vs 정답)"]
 }`;
 
-            const payload = {
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json' }
-            };
+                const raw = await callGeminiAPI([{ text: prompt }], 'application/json');
+                if (!raw) return;
 
-            try {
-                const result = await callGeminiAPI(payload);
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                latestRawText = rawText;
+                const data = safeParseJsonResponse(raw);
+                const matched = Array.isArray(data.matched) ? data.matched : [];
+                const missed = Array.isArray(data.missed) ? data.missed : [];
+                const wrong = Array.isArray(data.wrong) ? data.wrong : [];
+                const score = Number.isFinite(Number(data.score)) ? Math.round(Number(data.score)) : 0;
 
-                reportTopicLabel.textContent = `주제: ${topic}`;
+                scoreDisplay.textContent = `${score}점`;
+                reportSummaryText.textContent = data.summary || '';
+                matchedCount.textContent = matched.length;
+                missedCount.textContent = missed.length;
+                wrongCount.textContent = wrong.length;
+
+                matchedList.innerHTML = matched.length
+                    ? matched.map(item => `<li class="bg-white/80 rounded-xl p-2.5 border border-emerald-100">${escapeHtml(item)}</li>`).join('')
+                    : '<li class="text-emerald-700/70">없음</li>';
+                missedList.innerHTML = missed.length
+                    ? missed.map(item => `<li class="bg-white/80 rounded-xl p-2.5 border border-amber-100">${escapeHtml(item)}</li>`).join('')
+                    : '<li class="text-amber-700/70">누락된 항목이 없습니다!</li>';
+                wrongList.innerHTML = wrong.length
+                    ? wrong.map(item => `<li class="bg-white/80 rounded-xl p-2.5 border border-rose-100">${escapeHtml(item)}</li>`).join('')
+                    : '<li class="text-rose-700/70">틀린 항목이 없습니다!</li>';
+
+                latestReportMarkdown = [
+                    `# 해부학 백지 채점 리포트 (${score}점)`,
+                    data.summary ? `\n> ${data.summary}\n` : '',
+                    `## ✅ 맞힌 항목 (${matched.length})`,
+                    ...matched.map(x => `- ${x}`),
+                    `\n## ⚠️ 누락된 항목 (${missed.length})`,
+                    ...missed.map(x => `- ${x}`),
+                    `\n## ❌ 틀린 항목 (${wrong.length})`,
+                    ...wrong.map(x => `- ${x}`)
+                ].join('\n');
+
                 resultSection.classList.remove('hidden');
-
-                try {
-                    const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-                    const parsed = JSON.parse(cleaned);
-                    latestReportData = parsed;
-                    structuredReport.classList.remove('hidden');
-                    fallbackReport.classList.add('hidden');
-                    renderStructuredReport(parsed);
-                    showToast('AI 채점 및 비교 리포트가 완성되었습니다!');
-                } catch (parseErr) {
-                    latestReportData = null;
-                    structuredReport.classList.add('hidden');
-                    fallbackReport.classList.remove('hidden');
-                    fallbackText.textContent = rawText || '응답 내용을 해석할 수 없습니다.';
-                    showToast('구조화 변환에 실패하여 원본 텍스트로 표시합니다.', 'error');
-                }
-
                 resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } catch (error) {
-                console.error(error);
-                showToast(`채점 중 오류가 발생했습니다: ${error.message}`, 'error');
+                showToast('AI 채점이 완료되었습니다!', 'success');
+            } catch (err) {
+                showToast(err.message || '채점 중 오류가 발생했습니다.', 'error');
             } finally {
                 analyzeBtn.disabled = false;
-                btnSpinner.classList.add('hidden');
-                btnText.textContent = 'AI 자동 채점 및 비교 분석';
+                analyzeBtn.innerHTML = originalBtnText;
             }
         });
 
-        // --- 구조화된 리포트 렌더링 ---
-        function renderStructuredReport(data) {
-            // 1. 점수 및 요약
-            const score = Math.max(0, Math.min(100, Number(data.score) || 0));
-            const kwRate = Math.max(0, Math.min(100, Number(data.keywordAccuracy) || 0));
-
-            scoreValue.textContent = score;
-            scoreBar.style.width = `${score}%`;
-            if (score >= 80) {
-                scoreValue.className = 'text-3xl font-bold text-emerald-400 tabular-nums';
-                scoreBar.className = 'bg-emerald-500 h-2 rounded-full transition-all duration-700';
-            } else if (score >= 50) {
-                scoreValue.className = 'text-3xl font-bold text-amber-400 tabular-nums';
-                scoreBar.className = 'bg-amber-500 h-2 rounded-full transition-all duration-700';
-            } else {
-                scoreValue.className = 'text-3xl font-bold text-rose-400 tabular-nums';
-                scoreBar.className = 'bg-rose-500 h-2 rounded-full transition-all duration-700';
-            }
-
-            keywordRateValue.textContent = `${kwRate}%`;
-            summaryComment.textContent = data.summaryComment || '-';
-
-            // 2. 정확하게 인출한 부분 (O)
-            correctList.innerHTML = '';
-            if (Array.isArray(data.correctItems) && data.correctItems.length > 0) {
-                data.correctItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.className = 'flex items-start gap-2.5 leading-relaxed';
-                    li.innerHTML = `
-                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span>${escapeHtml(item)}</span>
-                    `;
-                    correctList.appendChild(li);
-                });
-            } else {
-                correctList.innerHTML = '<li class="text-slate-500 italic">정확하게 일치하는 항목이 감지되지 않았습니다.</li>';
-            }
-
-            // 3. 누락된 핵심 개념 (△)
-            missingList.innerHTML = '';
-            if (Array.isArray(data.missingItems) && data.missingItems.length > 0) {
-                data.missingItems.forEach(item => {
-                    const li = document.createElement('li');
-                    li.className = 'flex items-start gap-2.5 leading-relaxed';
-                    li.innerHTML = `
-                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-                        <span>${escapeHtml(item)}</span>
-                    `;
-                    missingList.appendChild(li);
-                });
-            } else {
-                missingList.innerHTML = '<li class="text-emerald-400/90">누락된 핵심 개념이 없습니다. 훌륭합니다!</li>';
-            }
-
-            // 4. 오류 및 표현 교정 제안 테이블
-            correctionTableBody.innerHTML = '';
-            if (Array.isArray(data.corrections) && data.corrections.length > 0) {
-                data.corrections.forEach(corr => {
-                    const isError = (corr.type || '').includes('오류');
-                    const badgeClass = isError
-                        ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                        : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
-
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-800/30 transition-colors align-top';
-                    tr.innerHTML = `
-                        <td class="py-3 px-3">
-                            <span class="inline-block px-2 py-0.5 text-xs font-medium rounded border ${badgeClass}">
-                                ${escapeHtml(corr.type || '개선')}
-                            </span>
-                        </td>
-                        <td class="py-3 px-3 text-slate-400 line-through decoration-rose-500/50">${escapeHtml(corr.userPhrase || '-')}</td>
-                        <td class="py-3 px-3 text-slate-100 font-medium">${escapeHtml(corr.suggestedPhrase || '-')}</td>
-                        <td class="py-3 px-3 text-slate-400 text-xs leading-relaxed">${escapeHtml(corr.reason || '-')}</td>
-                    `;
-                    correctionTableBody.appendChild(tr);
-                });
-            } else {
-                correctionTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="py-6 text-center text-slate-500">수정하거나 교정할 오류 항목이 없습니다.</td>
-                    </tr>
-                `;
-            }
-
-            // 5. 다음 복습용 빈칸 퀴즈
-            quizContainer.innerHTML = '';
-            if (Array.isArray(data.quizzes) && data.quizzes.length > 0) {
-                data.quizzes.forEach((quiz, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'p-4 rounded-lg bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    card.innerHTML = `
-                        <div class="flex-1 text-sm text-slate-200 leading-relaxed">
-                            <span class="text-indigo-400 font-semibold mr-2">Q${idx + 1}.</span>
-                            <span>${escapeHtml(quiz.question)}</span>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="quiz-answer hidden px-3 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-                                ${escapeHtml(quiz.answer)}
-                            </span>
-                            <button type="button" onclick="toggleQuizAnswer(this)"
-                                class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition-colors">
-                                정답 보기
-                            </button>
-                        </div>
-                    `;
-                    quizContainer.appendChild(card);
-                });
-            } else {
-                quizContainer.innerHTML = '<p class="text-sm text-slate-500">생성된 복습 퀴즈가 없습니다.</p>';
-            }
-        }
-
-        // --- 빈칸 퀴즈 정답 토글 ---
-        window.toggleQuizAnswer = function(btn) {
-            const answerSpan = btn.previousElementSibling;
-            const isHidden = answerSpan.classList.contains('hidden');
-            if (isHidden) {
-                answerSpan.classList.remove('hidden');
-                btn.textContent = '정답 숨기기';
-            } else {
-                answerSpan.classList.add('hidden');
-                btn.textContent = '정답 보기';
-            }
-        };
-
-        // --- HTML 이스케이프 ---
-        function escapeHtml(str) {
-            if (typeof str !== 'string') return '';
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // --- 교정 리포트 마크다운 복사하기 ---
         copyReportBtn.addEventListener('click', () => {
-            const topic = '해부학 개념';
-            let markdown = '';
+            if (!latestReportMarkdown) return;
+            copyTextToClipboard(latestReportMarkdown);
+        });
 
-            if (latestReportData) {
-                const d = latestReportData;
-                markdown += `## 해부학 백지 공부법 채점 리포트: ${topic}\n\n`;
-                markdown += `- **인출 완성도**: ${d.score} / 100\n`;
-                markdown += `- **핵심 키워드 적중률**: ${d.keywordAccuracy}%\n`;
-                markdown += `- **총평**: ${d.summaryComment}\n\n`;
-
-                markdown += `### (O) 정확하게 인출한 부분\n`;
-                if (d.correctItems?.length) {
-                    d.correctItems.forEach(item => markdown += `- ${item}\n`);
-                } else {
-                    markdown += `- 없음\n`;
-                }
-                markdown += `\n`;
-
-                markdown += `### (△) 누락된 핵심 개념\n`;
-                if (d.missingItems?.length) {
-                    d.missingItems.forEach(item => markdown += `- ${item}\n`);
-                } else {
-                    markdown += `- 없음\n`;
-                }
-                markdown += `\n`;
-
-                markdown += `### (X) 오류 및 표현 교정 제안\n`;
-                if (d.corrections?.length) {
-                    markdown += `| 구분 | 기존 작성 표현 | 더 정확한 표현 | 교정 이유 |\n`;
-                    markdown += `| :--- | :--- | :--- | :--- |\n`;
-                    d.corrections.forEach(c => {
-                        markdown += `| ${c.type} | ${c.userPhrase} | ${c.suggestedPhrase} | ${c.reason} |\n`;
-                    });
-                } else {
-                    markdown += `- 교정할 오류 없음\n`;
-                }
-                markdown += `\n`;
-
-                markdown += `### 다음 복습용 빈칸 퀴즈\n`;
-                if (d.quizzes?.length) {
-                    d.quizzes.forEach((q, i) => {
-                        markdown += `${i + 1}. ${q.question} (정답: ||${q.answer}||)\n`;
-                    });
-                }
-            } else if (latestRawText) {
-                markdown = latestRawText;
-            } else {
-                showToast('복사할 리포트가 없습니다.', 'error');
+        // ===========================
+        // AI 퀴즈 모드 & 오답노트
+        // ===========================
+        generateQuizBtn.addEventListener('click', async () => {
+            const refText = referenceTextInput.value.trim();
+            if (!refText) {
+                showToast('먼저 왼쪽 원본 정답지에 교재 내용을 입력해 주세요.', 'error');
                 return;
             }
 
-            // iFrame 환경 호환 클립보드 복사 (document.execCommand)
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = markdown;
-            tempTextArea.style.position = 'fixed';
-            tempTextArea.style.opacity = '0';
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
+            const count = Number(quizCountSelect.value) || 5;
+            const type = quizTypeSelect.value;
+            const difficulty = quizDifficultySelect.value;
+
+            const originalBtnText = generateQuizBtn.innerHTML;
+            generateQuizBtn.disabled = true;
+            generateQuizBtn.innerHTML = '<span>⏳ AI가 퀴즈를 출제 중입니다...</span>';
 
             try {
-                document.execCommand('copy');
-                showToast('마크다운 리포트가 클립보드에 복사되었습니다. 노션/굿노트에 붙여넣으세요!');
+                const prompt = `당신은 해부학 시험 출제 위원입니다. 아래 [원본 정답지] 내용만을 기반으로 ${count}개의 퀴즈를 만들어 주세요.
+- 문제 유형: ${type === 'mcq' ? '모두 객관식 4지선다(type: "mcq")' : type === 'short' ? '모두 빈칸 단답형(type: "short")' : '객관식(mcq)과 단답형(short)을 골고루 혼합'}
+- 난이도: ${difficulty}
+- 반드시 아래 JSON 배열 형식으로만 응답하세요.
+[
+  {
+    "type": "mcq",
+    "question": "문제 문장",
+    "options": ["보기1", "보기2", "보기3", "보기4"],
+    "answerIndex": 0,
+    "explanation": "정답 이유 및 오답 피드백"
+  },
+  {
+    "type": "short",
+    "question": "빈칸(___)이 포함된 문제 문장",
+    "answer": "대표 정답",
+    "acceptableAnswers": ["대표 정답", "동의어/구용어/영문"],
+    "explanation": "정답 해설"
+  }
+]
+
+[원본 정답지]
+${refText}`;
+
+                const raw = await callGeminiAPI([{ text: prompt }], 'application/json');
+                if (!raw) return;
+
+                const items = safeParseJsonResponse(raw);
+                if (!Array.isArray(items) || items.length === 0) {
+                    throw new Error('생성된 퀴즈 형식이 올바르지 않습니다. 다시 시도해 주세요.');
+                }
+
+                currentQuizItems = items;
+                quizResults = {};
+                quizUserAnswers = {};
+                renderGeneratedQuiz();
+                quizSection.classList.remove('hidden');
+                quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showToast(`${items.length}개의 해부학 퀴즈가 준비되었습니다!`, 'success');
             } catch (err) {
-                showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error');
+                showToast(err.message || '퀴즈 생성 중 오류가 발생했습니다.', 'error');
             } finally {
-                document.body.removeChild(tempTextArea);
+                generateQuizBtn.disabled = false;
+                generateQuizBtn.innerHTML = originalBtnText;
             }
         });
+
+        function updateQuizStatsAndReport() {
+            const total = currentQuizItems.length;
+            const values = Object.values(quizResults);
+            const answered = values.length;
+            const correct = values.filter(Boolean).length;
+            const wrong = answered - correct;
+
+            quizCorrectCount.textContent = correct;
+            quizWrongCount.textContent = wrong;
+            quizProgressText.textContent = answered < total
+                ? `진행률: ${answered} / ${total}문항 완료`
+                : `🎉 모든 문항(${total}문제)을 풀었습니다! 아래 오답노트를 확인하세요.`;
+
+            if (total > 0 && answered === total) {
+                const wrongIndices = currentQuizItems
+                    .map((_, idx) => idx)
+                    .filter(idx => quizResults[idx] === false);
+
+                quizReportSummary.textContent = `총 ${total}문항 중 ${correct}개 정답, ${wrong}개 오답 (정답률 ${Math.round((correct / total) * 100)}%)`;
+
+                if (wrongIndices.length === 0) {
+                    retryWrongQuizBtn.classList.add('hidden');
+                    quizWrongNoteList.innerHTML = `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center font-bold text-emerald-700">완벽합니다! 틀린 문제가 하나도 없습니다. 👏</div>`;
+                } else {
+                    retryWrongQuizBtn.classList.remove('hidden');
+                    quizWrongNoteList.innerHTML = wrongIndices.map((idx) => {
+                        const q = currentQuizItems[idx];
+                        const optLen = Array.isArray(q.options) ? q.options.length : 0;
+                        const rawIdx = Number(q.answerIndex);
+                        const correctIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < optLen ? rawIdx : 0;
+                        const correctText = q.type === 'mcq' ? (q.options?.[correctIdx] || '') : (q.answer || '');
+                        const userText = quizUserAnswers[idx] || '(미입력)';
+                        return `
+                            <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-2">
+                                <div class="text-sm font-extrabold text-slate-900">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+                                <div class="flex flex-wrap gap-3 text-xs sm:text-sm font-semibold">
+                                    <span class="text-rose-600">내 답: ${escapeHtml(userText)}</span>
+                                    <span class="text-emerald-700">정답: ${escapeHtml(correctText)}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 bg-white/80 rounded-xl p-3 border border-rose-100">💡 <strong>해설:</strong> ${escapeHtml(q.explanation || '해설이 없습니다.')}</p>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                quizReportSection.classList.remove('hidden');
+                quizReportSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                quizReportSection.classList.add('hidden');
+            }
+        }
+
+        function renderGeneratedQuiz() {
+            generatedQuizList.innerHTML = '';
+            quizReportSection.classList.add('hidden');
+
+            currentQuizItems.forEach((q, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4';
+                const badge = q.type === 'mcq'
+                    ? '<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">객관식</span>'
+                    : '<span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-xs font-bold">단답형</span>';
+
+                let bodyHtml = '';
+                if (q.type === 'mcq') {
+                    const options = Array.isArray(q.options) ? q.options : [];
+                    bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${options.map((opt, oIdx) => `
+                            <button type="button" data-qidx="${qIdx}" data-oidx="${oIdx}" class="quiz-opt-btn text-left px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-sm font-semibold text-slate-800 transition-all">
+                                ${oIdx + 1}. ${escapeHtml(opt)}
+                            </button>
+                        `).join('')}
+                    </div>`;
+                } else {
+                    bodyHtml = `<div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" data-qidx="${qIdx}" placeholder="정답을 입력하세요" class="quiz-short-input flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none">
+                        <button type="button" data-qidx="${qIdx}" class="quiz-short-submit px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold transition-all">정답 확인</button>
+                    </div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
+                            <span class="text-indigo-600 mr-1.5">Q${qIdx + 1}.</span>${escapeHtml(q.question)}
+                        </h4>
+                        ${badge}
+                    </div>
+                    ${bodyHtml}
+                    <div id="quizFeedback-${qIdx}" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed"></div>
+                `;
+                generatedQuizList.appendChild(card);
+            });
+
+            // 객관식 선택 이벤트
+            generatedQuizList.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qIdx = Number(btn.dataset.qidx);
+                    const oIdx = Number(btn.dataset.oidx);
+                    const q = currentQuizItems[qIdx];
+                    if (!q || quizResults[qIdx] !== undefined) return;
+
+                    const optLen = Array.isArray(q.options) ? q.options.length : 0;
+                    const rawIdx = Number(q.answerIndex);
+                    const correctIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < optLen ? rawIdx : 0;
+                    const isCorrect = oIdx === correctIdx;
+
+                    quizResults[qIdx] = isCorrect;
+                    quizUserAnswers[qIdx] = q.options?.[oIdx] || '';
+
+                    const siblingBtns = generatedQuizList.querySelectorAll(`.quiz-opt-btn[data-qidx="${qIdx}"]`);
+                    siblingBtns.forEach((b, idx) => {
+                        b.disabled = true;
+                        if (idx === correctIdx) {
+                            b.className = 'quiz-opt-btn text-left px-4 py-3 rounded-2xl border border-emerald-400 bg-emerald-50 text-sm font-bold text-emerald-800';
+                        } else if (idx === oIdx && !isCorrect) {
+                            b.className = 'quiz-opt-btn text-left px-4 py-3 rounded-2xl border border-rose-400 bg-rose-50 text-sm font-bold text-rose-800';
+                        } else {
+                            b.className = 'quiz-opt-btn text-left px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/50 text-sm font-medium text-slate-400';
+                        }
+                    });
+
+                    const fb = document.getElementById(`quizFeedback-${qIdx}`);
+                    fb.className = isCorrect
+                        ? 'rounded-2xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : 'rounded-2xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 text-rose-800 border border-rose-200';
+                    fb.innerHTML = `${isCorrect ? '✅ <strong>정답입니다!</strong>' : `❌ <strong>오답입니다.</strong> (정답: ${escapeHtml(q.options?.[correctIdx] || '')})`}<br>💡 ${escapeHtml(q.explanation || '')}`;
+                    fb.classList.remove('hidden');
+
+                    updateQuizStatsAndReport();
+                });
+            });
+
+            // 단답형 채점 공용 함수
+            const submitShortAnswer = (qIdx) => {
+                const q = currentQuizItems[qIdx];
+                if (!q || quizResults[qIdx] !== undefined) return;
+                const input = generatedQuizList.querySelector(`.quiz-short-input[data-qidx="${qIdx}"]`);
+                const btn = generatedQuizList.querySelector(`.quiz-short-submit[data-qidx="${qIdx}"]`);
+                const userAnswer = (input?.value || '').trim();
+                if (!userAnswer) {
+                    showToast('정답을 입력해 주세요.', 'info');
+                    return;
+                }
+
+                const normalize = (s) => String(s || '').toLowerCase().replace(/[\s()_\-,./]/g, '');
+                const candidates = [
+                    q.answer,
+                    ...(Array.isArray(q.acceptableAnswers) ? q.acceptableAnswers : [])
+                ].filter(Boolean).map(normalize);
+
+                const isCorrect = candidates.includes(normalize(userAnswer));
+                quizResults[qIdx] = isCorrect;
+                quizUserAnswers[qIdx] = userAnswer;
+
+                if (input) input.disabled = true;
+                if (btn) btn.disabled = true;
+
+                const fb = document.getElementById(`quizFeedback-${qIdx}`);
+                fb.className = isCorrect
+                    ? 'rounded-2xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'rounded-2xl p-3.5 text-xs sm:text-sm font-medium leading-relaxed bg-rose-50 text-rose-800 border border-rose-200';
+                fb.innerHTML = `${isCorrect ? '✅ <strong>정답입니다!</strong>' : `❌ <strong>오답입니다.</strong> (정답: ${escapeHtml(q.answer || '')})`}<br>💡 ${escapeHtml(q.explanation || '')}`;
+                fb.classList.remove('hidden');
+
+                updateQuizStatsAndReport();
+            };
+
+            generatedQuizList.querySelectorAll('.quiz-short-submit').forEach(btn => {
+                btn.addEventListener('click', () => submitShortAnswer(Number(btn.dataset.qidx)));
+            });
+            generatedQuizList.querySelectorAll('.quiz-short-input').forEach(input => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        submitShortAnswer(Number(input.dataset.qidx));
+                    }
+                });
+            });
+
+            updateQuizStatsAndReport();
+        }
+
+        retryWrongQuizBtn.addEventListener('click', () => {
+            const wrongItems = currentQuizItems.filter((_, idx) => quizResults[idx] === false);
+            if (!wrongItems.length) return;
+            currentQuizItems = wrongItems;
+            quizResults = {};
+            quizUserAnswers = {};
+            renderGeneratedQuiz();
+            quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`틀린 ${wrongItems.length}문제를 다시 시작합니다!`, 'info');
+        });
+
+        copyQuizReportBtn.addEventListener('click', () => {
+            const wrongIndices = currentQuizItems
+                .map((_, idx) => idx)
+                .filter(idx => quizResults[idx] === false);
+            if (wrongIndices.length === 0) {
+                copyTextToClipboard('모든 퀴즈 문제를 맞혔습니다!');
+                return;
+            }
+            const md = [
+                `# 해부학 퀴즈 오답노트 (${wrongIndices.length}문항)`,
+                ...wrongIndices.map(idx => {
+                    const q = currentQuizItems[idx];
+                    const optLen = Array.isArray(q.options) ? q.options.length : 0;
+                    const rawIdx = Number(q.answerIndex);
+                    const correctIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < optLen ? rawIdx : 0;
+                    const correctText = q.type === 'mcq' ? (q.options?.[correctIdx] || '') : (q.answer || '');
+                    return `\n## Q${idx + 1}. ${q.question}\n- **내 답:** ${quizUserAnswers[idx] || '(미입력)'}\n- **정답:** ${correctText}\n- **해설:** ${q.explanation || ''}`;
+                })
+            ].join('\n');
+            copyTextToClipboard(md);
+        });
+
+        // 초기화 실행
+        initTheme();
+        updateApiKeyDot();
     </script>
 </body>
 </html>
