@@ -243,9 +243,45 @@
                         <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
                         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">✍️ 내가 작성한 백지 답안</h2>
                     </div>
-                    <span class="text-xs font-semibold text-slate-400">정답지를 가리고 기억나는 대로 적어보세요</span>
+                    <div class="flex items-center gap-2">
+                        <label for="userImageUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all">
+                            <span>📷 사진 올리기</span>
+                        </label>
+                        <input id="userImageUploadInput" type="file" accept="image/*" class="hidden">
+                    </div>
                 </div>
-                <textarea id="userRecallInput" rows="11" placeholder="기억나는 해부학 용어, 기시/정지/지배신경/작용 등을 자유롭게 작성하세요..." class="w-full min-h-[260px] flex-1 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 p-4 text-sm sm:text-base leading-relaxed outline-none resize-y transition-all custom-scrollbar"></textarea>
+
+                <!-- 대기 중인 이미지 미리보기 바 (백지 답안) -->
+                <div id="userPendingImageContainer" class="hidden rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img id="userPendingImagePreview" src="" alt="백지 답안 이미지 미리보기" class="w-14 h-14 object-cover rounded-xl border border-emerald-200 bg-white shrink-0">
+                        <div class="min-w-0">
+                            <p id="userPendingImageName" class="text-xs sm:text-sm font-bold text-slate-800 truncate">이미지 준비됨</p>
+                            <p class="text-xs text-slate-500">확인 후 우측 추출 버튼을 눌러 손글씨/사진 텍스트를 가져오세요.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="userStartExtractBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all">
+                            🔍 텍스트 추출
+                        </button>
+                        <button id="userCancelPendingImageBtn" type="button" class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-sm font-bold flex items-center justify-center transition-all" title="취소">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 추출 진행률 바 (백지 답안) -->
+                <div id="userExtractProgressContainer" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span id="userExtractProgressStatus" class="text-emerald-700">이미지에서 텍스트를 추출하는 중...</span>
+                        <span class="text-slate-500"><span id="userExtractProgressPercent">0%</span> · <span id="userExtractProgressTimer">0.0s</span></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="userExtractProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <textarea id="userRecallInput" rows="11" placeholder="기억나는 해부학 용어, 기시/정지/지배신경/작용 등을 자유롭게 작성하세요.&#10;또는 손글씨/사진을 복사한 뒤 이 칸에서 Ctrl+V(Cmd+V)로 붙여넣을 수 있습니다." class="w-full min-h-[260px] flex-1 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 p-4 text-sm sm:text-base leading-relaxed outline-none resize-y transition-all custom-scrollbar"></textarea>
             </div>
 
             <!-- 오른쪽: AI 퀴즈 설정 패널 (AI 퀴즈 모드일 때 표시) -->
@@ -288,50 +324,74 @@
                 <button id="generateQuizBtn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-base font-extrabold shadow-md transition-all active:scale-[0.99]">
                     ✨ AI 퀴즈 생성하기
                 </button>
+
+                <!-- AI 퀴즈 출제 진행률 바 -->
+                <div id="quizProgressContainer" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span id="quizProgressStatus" class="text-violet-700">AI가 퀴즈를 출제 중입니다...</span>
+                        <span class="text-slate-500"><span id="quizProgressPercent">0%</span> · <span id="quizProgressTimer">0.0s</span></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- 백지 채점 모드: 중앙 정렬 액션 영역 -->
+        <!-- 백지 채점 실행 버튼 섹션 -->
         <section id="gradingActionSection" class="flex flex-col items-center justify-center gap-3 py-2">
-            <button id="analyzeBtn" type="button" class="w-full sm:w-auto min-w-[280px] px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-base sm:text-lg font-extrabold shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2">
-                <span>✨ AI 자동 채점 및 비교 분석</span>
+            <button id="analyzeBtn" type="button" class="w-full sm:w-auto min-w-[280px] px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-base font-extrabold shadow-sm transition-all active:scale-[0.99]">
+                ✨ AI 자동 채점 및 비교 분석
             </button>
-            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">
-                <input id="allowSynonymsToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
-                <span class="text-xs sm:text-sm font-semibold text-slate-700">신용어 / 구용어 / 영문 동의어 허용</span>
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 cursor-pointer select-none">
+                <input id="allowSynonymsToggle" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>신용어 / 구용어 / 영문 동의어 허용</span>
             </label>
         </section>
 
-        <!-- 채점 결과 리포트 섹션 -->
-        <section id="resultSection" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-6">
+        <!-- 백지 채점 결과 리포트 섹션 -->
+        <section id="resultSection" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                    <h3 class="text-xl font-extrabold text-slate-900">📊 채점 및 오답 비교 리포트</h3>
-                    <p id="reportSummaryText" class="text-sm text-slate-500 mt-1"></p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="px-5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
-                        <div class="text-xs font-bold text-indigo-500">기억 점수</div>
-                        <div id="scoreDisplay" class="text-2xl font-extrabold text-indigo-700">0점</div>
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
+                        <span id="scoreDisplay" class="text-xl font-extrabold text-indigo-700">0점</span>
                     </div>
-                    <button id="copyReportBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all">
-                        📋 리포트 복사
-                    </button>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 AI 채점 및 비교 분석 리포트</h3>
+                        <p id="reportSummaryText" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+                    </div>
                 </div>
+                <button id="copyReportBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all">
+                    📋 리포트 복사
+                </button>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 맞힌 항목 -->
                 <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-3">
-                    <h4 class="text-sm font-extrabold text-emerald-800">✅ 정확히 맞힌 항목 (<span id="matchedCount">0</span>)</h4>
-                    <ul id="matchedList" class="space-y-2 text-sm text-emerald-900"></ul>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-emerald-900">✅ 맞힌 항목</h4>
+                        <span id="matchedCount" class="px-2.5 py-0.5 rounded-full bg-white text-emerald-700 text-xs font-bold border border-emerald-200">0</span>
+                    </div>
+                    <ul id="matchedList" class="space-y-2 text-xs sm:text-sm text-emerald-900"></ul>
                 </div>
+
+                <!-- 누락된 항목 -->
                 <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
-                    <h4 class="text-sm font-extrabold text-amber-800">⚠️ 누락된 항목 (<span id="missedCount">0</span>)</h4>
-                    <ul id="missedList" class="space-y-2 text-sm text-amber-900"></ul>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-amber-900">⚠️ 누락된 항목</h4>
+                        <span id="missedCount" class="px-2.5 py-0.5 rounded-full bg-white text-amber-700 text-xs font-bold border border-amber-200">0</span>
+                    </div>
+                    <ul id="missedList" class="space-y-2 text-xs sm:text-sm text-amber-900"></ul>
                 </div>
+
+                <!-- 틀린 항목 -->
                 <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-3">
-                    <h4 class="text-sm font-extrabold text-rose-800">❌ 오개념 / 틀린 항목 (<span id="wrongCount">0</span>)</h4>
-                    <ul id="wrongList" class="space-y-2 text-sm text-rose-900"></ul>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-rose-900">❌ 틀린 항목</h4>
+                        <span id="wrongCount" class="px-2.5 py-0.5 rounded-full bg-white text-rose-700 text-xs font-bold border border-rose-200">0</span>
+                    </div>
+                    <ul id="wrongList" class="space-y-2 text-xs sm:text-sm text-rose-900"></ul>
                 </div>
             </div>
         </section>
@@ -344,6 +404,9 @@
                     <p id="quizProgressText" class="text-xs sm:text-sm text-slate-500 mt-0.5">문제를 모두 풀면 하단에 오답노트 리포트가 표시됩니다.</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                    <button id="exportQuizPdfBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition-all">
+                        📄 PDF 문제지
+                    </button>
                     <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">정답 <span id="quizCorrectCount">0</span></span>
                     <span class="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">오답 <span id="quizWrongCount">0</span></span>
                 </div>
@@ -411,6 +474,10 @@
         let extractTimerInterval = null;
         let pendingImageFile = null;
         let pendingImageObjectUrl = null;
+        let isExtractingUserImage = false;
+        let userExtractTimerInterval = null;
+        let userPendingImageFile = null;
+        let userPendingImageObjectUrl = null;
         let latestReportMarkdown = '';
 
         let currentQuizItems = [];
@@ -458,6 +525,18 @@
         const extractProgressPercent = document.getElementById('extractProgressPercent');
         const extractProgressTimer = document.getElementById('extractProgressTimer');
 
+        const userImageUploadInput = document.getElementById('userImageUploadInput');
+        const userPendingImageContainer = document.getElementById('userPendingImageContainer');
+        const userPendingImagePreview = document.getElementById('userPendingImagePreview');
+        const userPendingImageName = document.getElementById('userPendingImageName');
+        const userStartExtractBtn = document.getElementById('userStartExtractBtn');
+        const userCancelPendingImageBtn = document.getElementById('userCancelPendingImageBtn');
+        const userExtractProgressContainer = document.getElementById('userExtractProgressContainer');
+        const userExtractProgressBar = document.getElementById('userExtractProgressBar');
+        const userExtractProgressStatus = document.getElementById('userExtractProgressStatus');
+        const userExtractProgressPercent = document.getElementById('userExtractProgressPercent');
+        const userExtractProgressTimer = document.getElementById('userExtractProgressTimer');
+
         const analyzeBtn = document.getElementById('analyzeBtn');
         const allowSynonymsToggle = document.getElementById('allowSynonymsToggle');
         const scoreDisplay = document.getElementById('scoreDisplay');
@@ -474,10 +553,17 @@
         const quizTypeSelect = document.getElementById('quizTypeSelect');
         const quizDifficultySelect = document.getElementById('quizDifficultySelect');
         const generateQuizBtn = document.getElementById('generateQuizBtn');
+        const quizProgressContainer = document.getElementById('quizProgressContainer');
+        const quizProgressBar = document.getElementById('quizProgressBar');
+        const quizProgressStatus = document.getElementById('quizProgressStatus');
+        const quizProgressPercent = document.getElementById('quizProgressPercent');
+        const quizProgressTimer = document.getElementById('quizProgressTimer');
+        let quizTimerInterval = null;
         const generatedQuizList = document.getElementById('generatedQuizList');
         const quizProgressText = document.getElementById('quizProgressText');
         const quizCorrectCount = document.getElementById('quizCorrectCount');
         const quizWrongCount = document.getElementById('quizWrongCount');
+        const exportQuizPdfBtn = document.getElementById('exportQuizPdfBtn');
         const quizReportSection = document.getElementById('quizReportSection');
         const quizReportSummary = document.getElementById('quizReportSummary');
         const quizWrongNoteList = document.getElementById('quizWrongNoteList');
@@ -587,22 +673,29 @@
         }
 
         function safeParseJsonResponse(rawText) {
-            const cleaned = rawText
+            const cleaned = String(rawText || '')
                 .replace(/^```json\s*/i, '')
                 .replace(/^```\s*/i, '')
                 .replace(/\s*```$/i, '')
                 .trim();
-            return JSON.parse(cleaned);
-        }
+            try {
+                return JSON.parse(cleaned);
+            } catch (firstErr) {
+                // JSON 객체({ ... }) 또는 배열([ ... ]) 부분만 추출해 재시도
+                const firstBrace = cleaned.indexOf('{');
+                const lastBrace = cleaned.lastIndexOf('}');
+                const firstBracket = cleaned.indexOf('[');
+                const lastBracket = cleaned.lastIndexOf(']');
 
-        function setRefBlindMode(blind) {
-            isRefBlind = blind;
-            if (isRefBlind) {
-                referenceTextInput.classList.add('blind-blur');
-                toggleRefBlindText.textContent = '👀 정답지 보기';
-            } else {
-                referenceTextInput.classList.remove('blind-blur');
-                toggleRefBlindText.textContent = '🙈 정답지 가리기';
+                const isArrayFirst = firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace);
+                const start = isArrayFirst ? firstBracket : firstBrace;
+                const end = isArrayFirst ? lastBracket : lastBrace;
+
+                if (start !== -1 && end !== -1 && end > start) {
+                    const slice = cleaned.slice(start, end + 1);
+                    return JSON.parse(slice);
+                }
+                throw new Error('AI 응답 형식을 해석하지 못했습니다. 다시 한 번 눌러 주세요.');
             }
         }
 
@@ -615,10 +708,15 @@
             }
 
             // 혼잡(503/429) 시 자동으로 다음 모델로 전환할 우선순위 목록
-            const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-            const body = { contents: [{ parts }] };
+            const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+            const body = {
+                contents: [{ parts }],
+                generationConfig: {
+                    maxOutputTokens: 8192
+                }
+            };
             if (responseMimeType) {
-                body.generationConfig = { responseMimeType };
+                body.generationConfig.responseMimeType = responseMimeType;
             }
 
             let lastError = null;
@@ -650,9 +748,13 @@
                     }
 
                     const data = await res.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const candidate = data?.candidates?.[0];
+                    const text = candidate?.content?.parts?.[0]?.text || '';
                     if (!text) {
                         throw new Error('AI로부터 빈 응답을 받았습니다. 다시 시도해 주세요.');
+                    }
+                    if (candidate?.finishReason === 'MAX_TOKENS') {
+                        showToast('페이지 내용이 매우 길어 일부가 잘렸을 수 있습니다. 이미지를 반으로 나눠 추출해 보세요.', 'info');
                     }
                     return text;
                 } catch (err) {
@@ -738,6 +840,12 @@
             }
         });
 
+        function setRefBlindMode(blind) {
+            isRefBlind = Boolean(blind);
+            referenceTextInput.classList.toggle('blind-blur', isRefBlind);
+            toggleRefBlindText.textContent = isRefBlind ? '👀 정답지 보기' : '🙈 정답지 가리기';
+        }
+
         toggleRefBlindBtn.addEventListener('click', () => setRefBlindMode(!isRefBlind));
 
         resetAllBtn.addEventListener('click', () => {
@@ -745,9 +853,16 @@
                 clearInterval(extractTimerInterval);
                 extractTimerInterval = null;
             }
+            if (userExtractTimerInterval) {
+                clearInterval(userExtractTimerInterval);
+                userExtractTimerInterval = null;
+            }
             isExtractingImage = false;
+            isExtractingUserImage = false;
             clearPendingImage();
+            clearUserPendingImage();
             extractProgressContainer.classList.add('hidden');
+            userExtractProgressContainer.classList.add('hidden');
             referenceTextInput.value = '';
             userRecallInput.value = '';
             setRefBlindMode(false);
@@ -824,8 +939,8 @@
             clearPendingImage();
             showToast('이미지 선택이 취소되었습니다.', 'info');
         });
-
-        function fileToBase64(file) {
+        // 고해상도 이미지를 글씨 가독성 유지 범위(최대 2400px JPEG)로 압축해 추출 속도와 정확도 균형 개선
+        function compressImageToBase64(file, maxDimension = 2400, quality = 0.90) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => {
@@ -835,6 +950,49 @@
                 };
                 reader.onerror = () => reject(new Error('이미지 파일을 읽는 데 실패했습니다.'));
                 reader.readAsDataURL(file);
+            });
+        }
+
+        // 고해상도 이미지를 가독성 유지 범위(최대 1600px JPEG)로 압축해 추출 속도 개선
+        function compressImageToBase64(file, maxDimension = 1600, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    try {
+                        let { width, height } = img;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width >= height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+                        resolve({ base64, mimeType: 'image/jpeg' });
+                    } catch (err) {
+                        fileToBase64(file)
+                            .then((base64) => resolve({ base64, mimeType: file.type || 'image/png' }))
+                            .catch(reject);
+                    } finally {
+                        URL.revokeObjectURL(objectUrl);
+                    }
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    fileToBase64(file)
+                        .then((base64) => resolve({ base64, mimeType: file.type || 'image/png' }))
+                        .catch(reject);
+                };
+                img.src = objectUrl;
             });
         }
 
@@ -849,7 +1007,7 @@
             isExtractingImage = true;
             startExtractBtn.disabled = true;
             extractProgressContainer.classList.remove('hidden');
-            extractProgressStatus.textContent = '이미지에서 텍스트를 추출하는 중...';
+            extractProgressStatus.textContent = '이미지 최적화 및 텍스트 추출 중...';
             extractProgressBar.style.width = '15%';
             extractProgressPercent.textContent = '15%';
 
@@ -863,14 +1021,16 @@
                     progress += 5;
                     extractProgressBar.style.width = `${progress}%`;
                     extractProgressPercent.textContent = `${progress}%`;
+                } else {
+                    extractProgressStatus.textContent = 'AI가 텍스트를 정리 중입니다. 조금만 더 기다려 주세요...';
                 }
             }, 300);
 
             try {
-                const base64Data = await fileToBase64(file);
+                const { base64: base64Data, mimeType } = await compressImageToBase64(file);
                 const parts = [
-                    { text: '이 이미지에 있는 해부학 공부 자료(교재, 필기, 표 등)의 모든 텍스트를 빠짐없이 읽기 좋게 정리해서 추출해 주세요. 불필요한 인사말 없이 본문 내용만 출력하세요.' },
-                    { inlineData: { mimeType: file.type || 'image/png', data: base64Data } }
+                    { text: '당신은 정밀 OCR 전사기입니다. 이 이미지의 맨 위부터 맨 아래, 왼쪽에서 오른쪽까지 보이는 모든 텍스트를 단 한 단어도 요약·생략·건너뛰지 말고 처음부터 끝까지 100% 원문 그대로 전사하세요. 제목, 본문, 표의 모든 행과 열, 목록, 그림 속 라벨/캡션, 괄호 안 영문/한자/숫자, 각주, 작은 글씨까지 전부 포함해야 합니다. 인사말이나 설명 없이 추출된 전체 텍스트만 출력하세요.' },
+                    { inlineData: { mimeType, data: base64Data } }
                 ];
                 const extractedText = await callGeminiAPI(parts);
                 if (!extractedText) return;
@@ -903,6 +1063,140 @@
         startExtractBtn.addEventListener('click', () => {
             if (pendingImageFile) {
                 extractTextFromImageFile(pendingImageFile);
+            }
+        });
+
+        // ===========================
+        // 백지 답안 이미지 업로드 / 붙여넣기 / 추출
+        // ===========================
+        function clearUserPendingImage() {
+            userPendingImageFile = null;
+            if (userPendingImageObjectUrl) {
+                URL.revokeObjectURL(userPendingImageObjectUrl);
+                userPendingImageObjectUrl = null;
+            }
+            userPendingImagePreview.src = '';
+            userPendingImageContainer.classList.add('hidden');
+            userImageUploadInput.value = '';
+        }
+
+        function setUserPendingImage(file) {
+            if (!file) return;
+            if (file.type && !file.type.startsWith('image/')) {
+                showToast('이미지 파일(PNG, JPG, WEBP 등)만 올릴 수 있습니다.', 'error');
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                showToast('이미지 용량은 20MB 이하만 지원합니다.', 'error');
+                return;
+            }
+            if (isExtractingUserImage) {
+                showToast('이미 백지 답안 텍스트를 추출 중입니다. 잠시만 기다려 주세요.', 'info');
+                return;
+            }
+            if (userPendingImageObjectUrl) {
+                URL.revokeObjectURL(userPendingImageObjectUrl);
+            }
+            userPendingImageFile = file;
+            userPendingImageObjectUrl = URL.createObjectURL(file);
+            userPendingImagePreview.src = userPendingImageObjectUrl;
+            userPendingImageName.textContent = file.name || '붙여넣은 백지 답안 이미지';
+            userPendingImageContainer.classList.remove('hidden');
+            showToast("백지 답안 이미지가 준비되었습니다. '텍스트 추출' 버튼을 눌러주세요.", 'info');
+        }
+
+        userImageUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) setUserPendingImage(file);
+        });
+
+        userRecallInput.addEventListener('paste', (e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        setUserPendingImage(file);
+                    }
+                    break;
+                }
+            }
+        });
+
+        userCancelPendingImageBtn.addEventListener('click', () => {
+            clearUserPendingImage();
+            showToast('백지 답안 이미지 선택이 취소되었습니다.', 'info');
+        });
+
+        async function extractTextFromUserImageFile(file) {
+            if (!file || isExtractingUserImage) return;
+            if (!getSavedApiKey()) {
+                apiKeyModal.classList.remove('hidden');
+                showToast('Gemini API 키를 먼저 설정해 주세요.', 'info');
+                return;
+            }
+
+            isExtractingUserImage = true;
+            userStartExtractBtn.disabled = true;
+            userExtractProgressContainer.classList.remove('hidden');
+            userExtractProgressStatus.textContent = '이미지 최적화 및 텍스트 추출 중...';
+            userExtractProgressBar.style.width = '15%';
+            userExtractProgressPercent.textContent = '15%';
+
+            const startTime = Date.now();
+            let progress = 15;
+            if (userExtractTimerInterval) clearInterval(userExtractTimerInterval);
+            userExtractTimerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                userExtractProgressTimer.textContent = `${elapsed}s`;
+                if (progress < 90) {
+                    progress += 5;
+                    userExtractProgressBar.style.width = `${progress}%`;
+                    userExtractProgressPercent.textContent = `${progress}%`;
+                } else {
+                    userExtractProgressStatus.textContent = 'AI가 손글씨/사진 텍스트를 정리 중입니다. 조금만 더 기다려 주세요...';
+                }
+            }, 300);
+
+            try {
+                const { base64: base64Data, mimeType } = await compressImageToBase64(file);
+                const parts = [
+                    { text: '당신은 정밀 OCR 전사기입니다. 이 이미지에 사용자가 작성한 답안(손글씨 포함)을 맨 위부터 맨 아래까지 단 한 줄도 요약·수정·교정·생략하지 말고 적혀 있는 그대로 100% 전부 전사하세요. 인사말이나 설명 없이 추출된 전체 원문만 출력하세요.' },
+                    { inlineData: { mimeType, data: base64Data } }
+                ];
+                const extractedText = await callGeminiAPI(parts);
+                if (!extractedText) return;
+
+                userRecallInput.value = userRecallInput.value.trim()
+                    ? `${userRecallInput.value.trim()}\n\n${extractedText.trim()}`
+                    : extractedText.trim();
+
+                userExtractProgressBar.style.width = '100%';
+                userExtractProgressPercent.textContent = '100%';
+                userExtractProgressStatus.textContent = '추출 완료!';
+                clearUserPendingImage();
+                showToast('백지 답안 이미지에서 텍스트가 추출되었습니다!', 'success');
+                setTimeout(() => {
+                    userExtractProgressContainer.classList.add('hidden');
+                }, 900);
+            } catch (err) {
+                userExtractProgressContainer.classList.add('hidden');
+                showToast(err.message || '백지 답안 이미지 추출 중 오류가 발생했습니다.', 'error');
+            } finally {
+                if (userExtractTimerInterval) {
+                    clearInterval(userExtractTimerInterval);
+                    userExtractTimerInterval = null;
+                }
+                isExtractingUserImage = false;
+                userStartExtractBtn.disabled = false;
+            }
+        }
+
+        userStartExtractBtn.addEventListener('click', () => {
+            if (userPendingImageFile) {
+                extractTextFromUserImageFile(userPendingImageFile);
             }
         });
 
@@ -1011,6 +1305,31 @@ ${userText}
             generateQuizBtn.disabled = true;
             generateQuizBtn.innerHTML = '<span>⏳ AI가 퀴즈를 출제 중입니다...</span>';
 
+            // 퀴즈 출제 진행률 바 초기화 및 시작
+            quizProgressContainer.classList.remove('hidden');
+            quizProgressStatus.textContent = 'AI가 문제를 구성하는 중입니다...';
+            quizProgressBar.style.width = '10%';
+            quizProgressPercent.textContent = '10%';
+            quizProgressTimer.textContent = '0.0s';
+
+            const quizStartTime = Date.now();
+            let quizProgress = 10;
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+            quizTimerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - quizStartTime) / 1000).toFixed(1);
+                quizProgressTimer.textContent = `${elapsed}s`;
+                if (quizProgress < 90) {
+                    quizProgress += 5;
+                    quizProgressBar.style.width = `${quizProgress}%`;
+                    quizProgressPercent.textContent = `${quizProgress}%`;
+                    if (quizProgress >= 50) {
+                        quizProgressStatus.textContent = '보기와 해설을 작성 중입니다...';
+                    }
+                } else {
+                    quizProgressStatus.textContent = '거의 다 완성되었습니다. 잠시만 기다려 주세요...';
+                }
+            }, 350);
+
             try {
                 const prompt = `당신은 해부학 시험 출제 위원입니다. 아래 [원본 정답지] 내용만을 기반으로 ${count}개의 퀴즈를 만들어 주세요.
 - 문제 유형: ${type === 'mcq' ? '모두 객관식 4지선다(type: "mcq")' : type === 'short' ? '모두 빈칸 단답형(type: "short")' : '객관식(mcq)과 단답형(short)을 골고루 혼합'}
@@ -1048,12 +1367,23 @@ ${refText}`;
                 quizResults = {};
                 quizUserAnswers = {};
                 renderGeneratedQuiz();
+                quizProgressBar.style.width = '100%';
+                quizProgressPercent.textContent = '100%';
+                quizProgressStatus.textContent = '출제 완료!';
+                setTimeout(() => {
+                    quizProgressContainer.classList.add('hidden');
+                }, 800);
                 quizSection.classList.remove('hidden');
                 quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 showToast(`${items.length}개의 해부학 퀴즈가 준비되었습니다!`, 'success');
             } catch (err) {
+                quizProgressContainer.classList.add('hidden');
                 showToast(err.message || '퀴즈 생성 중 오류가 발생했습니다.', 'error');
             } finally {
+                if (quizTimerInterval) {
+                    clearInterval(quizTimerInterval);
+                    quizTimerInterval = null;
+                }
                 generateQuizBtn.disabled = false;
                 generateQuizBtn.innerHTML = originalBtnText;
             }
@@ -1272,6 +1602,107 @@ ${refText}`;
                 })
             ].join('\n');
             copyTextToClipboard(md);
+        });
+
+        exportQuizPdfBtn.addEventListener('click', () => {
+            if (!Array.isArray(currentQuizItems) || currentQuizItems.length === 0) {
+                showToast('먼저 AI 퀴즈를 생성해 주세요.', 'info');
+                return;
+            }
+
+            const dateStr = new Date().toLocaleDateString('ko-KR');
+            const difficulty = quizDifficultySelect.value || '실전';
+
+            const questionsHtml = currentQuizItems.map((q, idx) => {
+                if (q.type === 'mcq') {
+                    const options = Array.isArray(q.options) ? q.options : [];
+                    return `
+                        <div class="q-item">
+                            <div class="q-title"><strong>${idx + 1}.</strong> ${escapeHtml(q.question)}</div>
+                            <ul class="q-options">
+                                ${options.map((opt, oIdx) => `<li>${oIdx + 1}) ${escapeHtml(opt)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="q-item">
+                        <div class="q-title"><strong>${idx + 1}.</strong> ${escapeHtml(q.question)}</div>
+                        <div class="q-blank">답: ______________________________</div>
+                    </div>
+                `;
+            }).join('');
+
+            const answersHtml = currentQuizItems.map((q, idx) => {
+                const optLen = Array.isArray(q.options) ? q.options.length : 0;
+                const rawIdx = Number(q.answerIndex);
+                const correctIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < optLen ? rawIdx : 0;
+                const correctText = q.type === 'mcq'
+                    ? `${correctIdx + 1}) ${q.options?.[correctIdx] || ''}`
+                    : (q.answer || '');
+                return `
+                    <div class="a-item">
+                        <div><strong>${idx + 1}번 정답:</strong> <span class="a-correct">${escapeHtml(correctText)}</span></div>
+                        ${q.explanation ? `<div class="a-exp">해설: ${escapeHtml(q.explanation)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            if (!printWindow) {
+                showToast('팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해 주세요.', 'error');
+                return;
+            }
+
+            printWindow.document.write(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>해부학 AI 퀴즈 문제지</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #111827; padding: 32px; line-height: 1.6; }
+        .header { border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .header h1 { margin: 0; font-size: 22px; }
+        .meta { font-size: 12px; color: #475569; text-align: right; }
+        .info-bar { display: flex; gap: 20px; font-size: 13px; margin-bottom: 24px; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .q-item { margin-bottom: 20px; page-break-inside: avoid; }
+        .q-title { font-size: 14px; margin-bottom: 8px; }
+        .q-options { list-style: none; padding-left: 16px; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 13px; }
+        .q-blank { padding-left: 16px; font-size: 13px; color: #334155; margin-top: 6px; }
+        .page-break { page-break-before: always; margin-top: 36px; border-top: 2px dashed #94a3b8; padding-top: 24px; }
+        .a-title { font-size: 18px; margin: 0 0 16px 0; }
+        .a-item { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; page-break-inside: avoid; }
+        .a-correct { color: #059669; font-weight: 700; }
+        .a-exp { color: #475569; margin-top: 4px; }
+        @media print {
+            body { padding: 12mm; }
+            .page-break { border-top: none; margin-top: 0; padding-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>해부학 AI 퀴즈 문제지</h1>
+        <div class="meta">출제일: ${escapeHtml(dateStr)}<br>난이도: ${escapeHtml(difficulty)} · 총 ${currentQuizItems.length}문항</div>
+    </div>
+    <div class="info-bar">
+        <span>이름: _______________</span>
+        <span>학번/반: _______________</span>
+        <span>점수: _______ / ${currentQuizItems.length}</span>
+    </div>
+    ${questionsHtml}
+    <div class="page-break">
+        <h2 class="a-title">정답 및 해설</h2>
+        ${answersHtml}
+    </div>
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 250);
+        };
+    <\/script>
+</body>
+</html>`);
+            printWindow.document.close();
         });
 
         // 초기화 실행
